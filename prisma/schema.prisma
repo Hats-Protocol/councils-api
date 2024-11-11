@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  councils    Council[]
+}
+
+model Council {
+  id                      String  @id @default(cuid())
+  deployed                Boolean @default(false)
+  chain                   Int?
+  treeId                  Int?
+  hsg                     String?
+  membersSelectionModule  String?
+  membersCriteriaModule   String?
+  organization            Organization @relation(fields: [organizationId], references: [id])
+  organizationId          String
+  creationForm            CouncilCreationForm?
+}
+
+model CouncilCreationForm {
+  id                    String   @id @default(cuid())
+  council               Council  @relation(fields: [councilId], references: [id])
+  councilId             String   @unique
+  creator               String
+  membersSelectionType  MemberSelectionType
+  membersAllowlist      AllowlistInitialData?
+  membersElection       ElectionInitialData?
+  agreementCriteria     AgreementCriteria?
+  tokenCriteria         TokenCriteria?
+  kycCriteria           KycCriteria?
+  thresholdType         ThresholdType?
+  maxCouncilMembers     Int?
+  thresholdTarget       Int?
+  thresholdMin          Int?
+  collaborators         String[]
+}
+
+model AllowlistInitialData {
+  id         String @id @default(cuid())
+  form       CouncilCreationForm @relation(fields: [formId], references: [id])
+  formId     String @unique
+  admins     String[]
+  members    String[]
+}
+
+model ElectionInitialData {
+  id         String @id @default(cuid())
+  form       CouncilCreationForm @relation(fields: [formId], references: [id])
+  formId     String @unique
+}
+
+model AgreementCriteria {
+  id           String @id @default(cuid())
+  form         CouncilCreationForm @relation(fields: [formId], references: [id])
+  formId       String @unique
+  agreement    String
+}
+
+model TokenCriteria {
+  id         String @id @default(cuid())
+  form       CouncilCreationForm @relation(fields: [formId], references: [id])
+  formId     String @unique
+}
+
+model KycCriteria {
+  id         String @id @default(cuid())
+  form       CouncilCreationForm @relation(fields: [formId], references: [id])
+  formId     String @unique
+  verifiers  String[]
+}
+
+enum MemberSelectionType {
+  ALLOWLIST
+  ELECTION
+}
+
+enum ThresholdType {
+  ABSOLUTE
+  RELATIVE
+}
