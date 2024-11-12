@@ -1,0 +1,78 @@
+type Query {
+  organizations: [Organization]
+  councils: [Council]
+}
+
+type Organization {
+  id: ID!
+  name: String
+  councils: [Council]
+}
+
+type Council {
+  id: ID!
+  deployed: Boolean
+  chain: Int
+  treeId: Int
+  hsg: String
+  membersSelectionModule: String
+  membersCriteriaModule: String
+  organization: Organization
+  creationForm: CouncilCreationForm
+}
+
+type CouncilCreationForm {
+  id: ID!
+  council: Council
+  creator: String
+  membersSelectionType: MemberSelectionType
+  membersAllowlist: AllowlistInitialData
+  membersElection: ElectionInitialData
+  agreementCriteria: AgreementCriteria
+  tokenCriteria: TokenCriteria
+  kycCriteria: KycCriteria
+  thresholdType: ThresholdType
+  maxCouncilMembers: Int
+  thresholdTarget: Int
+  thresholdMin: Int
+  collaborators: [String]
+}
+
+type AllowlistInitialData {
+  id: ID!
+  form: CouncilCreationForm
+  admins: [String]
+  members: [String]
+}
+
+type ElectionInitialData {
+  id: ID!
+  form: CouncilCreationForm
+}
+
+type AgreementCriteria {
+  id: ID!
+  form: CouncilCreationForm
+  agreement: String
+}
+
+type TokenCriteria {
+  id: ID!
+  form: CouncilCreationForm
+}
+
+type KycCriteria {
+  id: ID!
+  form: CouncilCreationForm
+  verifiers: [String]
+}
+
+enum MemberSelectionType {
+  ALLOWLIST
+  ELECTION
+}
+
+enum ThresholdType {
+  ABSOLUTE
+  RELATIVE
+}
