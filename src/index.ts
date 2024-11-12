@@ -4,6 +4,7 @@ import { buildSchema } from "graphql";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { resolvers } from "./resolvers";
+import expressPlayground from "graphql-playground-middleware-express";
 
 const app = express();
 const port = 4000;
@@ -18,6 +19,8 @@ app.use(
     rootValue: resolvers,
   })
 );
+
+app.get("/playground", expressPlayground({ endpoint: "/graphql" }));
 
 app.listen(port, () => {
   console.log(`🚀 Server ready at http://localhost:${port}/graphql`);
