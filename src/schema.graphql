@@ -1,3 +1,26 @@
+type Mutation {
+  createOrganization(name: String!): Organization
+  updateOrganization(id: ID!, name: String!): Organization
+  createCouncil(
+    deployed: Boolean!
+    chain: Int
+    treeId: Int
+    hsg: String
+    membersSelectionModule: String
+    membersCriteriaModule: String
+    organizationId: ID!
+  ): Council
+  updateCouncil(
+    id: ID!
+    deployed: Boolean!
+    chain: Int
+    treeId: Int
+    hsg: String
+    membersSelectionModule: String
+    membersCriteriaModule: String
+  ): Council
+}
+
 type Query {
   organizations: [Organization]
   councils: [Council]
@@ -5,7 +28,7 @@ type Query {
 
 type Organization {
   id: ID!
-  name: String
+  name: String!
   councils: [Council]
 }
 

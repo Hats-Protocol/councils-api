@@ -20,6 +20,71 @@ export const resolvers: Resolvers = {
       return councils;
     },
   },
+  Mutation: {
+    createOrganization: async (_, { name }) => {
+      const organization = await prisma.organization.create({
+        data: { name },
+      });
+      return organization;
+    },
+    updateOrganization: async (_, { id, name }) => {
+      const organization = await prisma.organization.update({
+        where: { id },
+        data: { name },
+      });
+      return organization;
+    },
+    createCouncil: async (
+      _,
+      {
+        deployed,
+        chain,
+        treeId,
+        hsg,
+        membersSelectionModule,
+        membersCriteriaModule,
+        organizationId,
+      }
+    ) => {
+      const council = await prisma.council.create({
+        data: {
+          deployed,
+          chain,
+          treeId,
+          hsg,
+          membersSelectionModule,
+          membersCriteriaModule,
+          organization: { connect: { id: organizationId } },
+        },
+      });
+      return council;
+    },
+    updateCouncil: async (
+      _,
+      {
+        id,
+        deployed,
+        chain,
+        treeId,
+        hsg,
+        membersSelectionModule,
+        membersCriteriaModule,
+      }
+    ) => {
+      const council = await prisma.council.update({
+        where: { id },
+        data: {
+          deployed,
+          chain,
+          treeId,
+          hsg,
+          membersSelectionModule,
+          membersCriteriaModule,
+        },
+      });
+      return council;
+    },
+  },
   Organization: {
     councils: (parent: GQLOrganization) => {
       return prisma.council.findMany({

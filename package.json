@@ -5,6 +5,8 @@
   "scripts": {
     "start": "ts-node src/index.ts",
     "build": "tsc",
+    "start:local-db": "docker-compose up -d",
+    "stop:local-db": "docker-compose down -v",
     "lint": "eslint 'src/**/*.{ts,tsx}'",
     "migrate": "prisma migrate dev"
   },

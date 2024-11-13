@@ -6,6 +6,7 @@ export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: 
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
 export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type RequireFields<T, K extends keyof T> = Omit<T, K> & { [P in K]-?: NonNullable<T[P]> };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
   ID: { input: string; output: string; }
@@ -79,11 +80,52 @@ export enum MemberSelectionType {
   Election = 'ELECTION'
 }
 
+export type Mutation = {
+  __typename?: 'Mutation';
+  createCouncil?: Maybe<Council>;
+  createOrganization?: Maybe<Organization>;
+  updateCouncil?: Maybe<Council>;
+  updateOrganization?: Maybe<Organization>;
+};
+
+
+export type MutationCreateCouncilArgs = {
+  chain?: InputMaybe<Scalars['Int']['input']>;
+  deployed: Scalars['Boolean']['input'];
+  hsg?: InputMaybe<Scalars['String']['input']>;
+  membersCriteriaModule?: InputMaybe<Scalars['String']['input']>;
+  membersSelectionModule?: InputMaybe<Scalars['String']['input']>;
+  organizationId: Scalars['ID']['input'];
+  treeId?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type MutationCreateOrganizationArgs = {
+  name: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateCouncilArgs = {
+  chain?: InputMaybe<Scalars['Int']['input']>;
+  deployed: Scalars['Boolean']['input'];
+  hsg?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  membersCriteriaModule?: InputMaybe<Scalars['String']['input']>;
+  membersSelectionModule?: InputMaybe<Scalars['String']['input']>;
+  treeId?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type MutationUpdateOrganizationArgs = {
+  id: Scalars['ID']['input'];
+  name: Scalars['String']['input'];
+};
+
 export type Organization = {
   __typename?: 'Organization';
   councils?: Maybe<Array<Maybe<Council>>>;
   id: Scalars['ID']['output'];
-  name?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
 };
 
 export type Query = {
@@ -184,6 +226,7 @@ export type ResolversTypes = {
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   KycCriteria: ResolverTypeWrapper<KycCriteria>;
   MemberSelectionType: MemberSelectionType;
+  Mutation: ResolverTypeWrapper<{}>;
   Organization: ResolverTypeWrapper<Organization>;
   Query: ResolverTypeWrapper<{}>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
@@ -202,6 +245,7 @@ export type ResolversParentTypes = {
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
   KycCriteria: KycCriteria;
+  Mutation: {};
   Organization: Organization;
   Query: {};
   String: Scalars['String']['output'];
@@ -267,10 +311,17 @@ export type KycCriteriaResolvers<ContextType = any, ParentType extends Resolvers
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type MutationResolvers<ContextType = any, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+  createCouncil?: Resolver<Maybe<ResolversTypes['Council']>, ParentType, ContextType, RequireFields<MutationCreateCouncilArgs, 'deployed' | 'organizationId'>>;
+  createOrganization?: Resolver<Maybe<ResolversTypes['Organization']>, ParentType, ContextType, RequireFields<MutationCreateOrganizationArgs, 'name'>>;
+  updateCouncil?: Resolver<Maybe<ResolversTypes['Council']>, ParentType, ContextType, RequireFields<MutationUpdateCouncilArgs, 'deployed' | 'id'>>;
+  updateOrganization?: Resolver<Maybe<ResolversTypes['Organization']>, ParentType, ContextType, RequireFields<MutationUpdateOrganizationArgs, 'id' | 'name'>>;
+};
+
 export type OrganizationResolvers<ContextType = any, ParentType extends ResolversParentTypes['Organization'] = ResolversParentTypes['Organization']> = {
   councils?: Resolver<Maybe<Array<Maybe<ResolversTypes['Council']>>>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -292,6 +343,7 @@ export type Resolvers<ContextType = any> = {
   CouncilCreationForm?: CouncilCreationFormResolvers<ContextType>;
   ElectionInitialData?: ElectionInitialDataResolvers<ContextType>;
   KycCriteria?: KycCriteriaResolvers<ContextType>;
+  Mutation?: MutationResolvers<ContextType>;
   Organization?: OrganizationResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   TokenCriteria?: TokenCriteriaResolvers<ContextType>;
