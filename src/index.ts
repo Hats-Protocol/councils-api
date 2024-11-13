@@ -1,26 +1,24 @@
 import express from "express";
-import { createHandler } from "graphql-http/lib/use/express";
-import { buildSchema } from "graphql";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { resolvers } from "./resolvers";
-import expressPlayground from "graphql-playground-middleware-express";
+import { createYoga, createSchema } from "graphql-yoga";
 
 const app = express();
 const port = 4000;
 
 const typeDefs = readFileSync(join(__dirname, "schema.graphql"), "utf8");
-const schema = buildSchema(typeDefs);
 
-app.use(
-  "/graphql",
-  createHandler({
-    schema,
-    rootValue: resolvers,
-  })
-);
+// Create a Yoga server instance
+const yoga = createYoga({
+  schema: createSchema({
+    typeDefs,
+    resolvers,
+  }),
+});
 
-app.get("/playground", expressPlayground({ endpoint: "/graphql" }));
+// Use Yoga as a middleware in Express
+app.use("/graphql", yoga);
 
 app.listen(port, () => {
   console.log(`🚀 Server ready at http://localhost:${port}/graphql`);
