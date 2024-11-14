@@ -11,7 +11,8 @@ const prisma = new PrismaClient();
 
 export const resolvers: Resolvers = {
   Query: {
-    organizations: async () => {
+    organizations: async (_, __, { user }) => {
+      console.log("user", user);
       const orgs = await prisma.organization.findMany();
       return orgs;
     },

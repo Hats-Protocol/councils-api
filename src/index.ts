@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { resolvers } from "./resolvers";
 import { createYoga, createSchema } from "graphql-yoga";
+import { getAuthenticatedUserId } from "./authMiddleware";
 
 const app = express();
 const port = 4000;
@@ -15,9 +16,15 @@ const yoga = createYoga({
     typeDefs,
     resolvers,
   }),
+  context: async ({ request }) => {
+    const token = request.headers.get("authorization");
+    console.log("token", token);
+    if (token) {
+      return { user: await getAuthenticatedUserId(token) };
+    }
+  },
 });
 
-// Use Yoga as a middleware in Express
 app.use("/graphql", yoga);
 
 app.listen(port, () => {
