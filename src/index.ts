@@ -6,7 +6,7 @@ import { createYoga, createSchema } from "graphql-yoga";
 import { getAuthenticatedUserId } from "./authMiddleware";
 
 const app = express();
-const port = 4000;
+const port = process.env.PORT || 4000;
 
 const typeDefs = readFileSync(join(__dirname, "schema.graphql"), "utf8");
 
