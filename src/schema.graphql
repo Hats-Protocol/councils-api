@@ -19,6 +19,36 @@ type Mutation {
     membersSelectionModule: String
     membersCriteriaModule: String
   ): Council
+  createCouncilCreationForm(
+    councilId: ID
+    creator: String
+    membersSelectionType: MemberSelectionType
+    thresholdType: ThresholdType
+    maxCouncilMembers: Int
+    thresholdTarget: Int
+    thresholdMin: Int
+    collaborators: [String!]
+    membersAllowlist: AllowlistInput
+    membersElection: ElectionInput
+    agreementCriteria: AgreementInput
+    tokenCriteria: TokenInput
+    kycCriteria: KycInput
+  ): CouncilCreationForm
+  updateCouncilCreationForm(
+    id: ID!
+    creator: String
+    membersSelectionType: MemberSelectionType
+    thresholdType: ThresholdType
+    maxCouncilMembers: Int
+    thresholdTarget: Int
+    thresholdMin: Int
+    collaborators: [String!]
+    membersAllowlist: AllowlistInput
+    membersElection: ElectionInput
+    agreementCriteria: AgreementInput
+    tokenCriteria: TokenInput
+    kycCriteria: KycInput
+  ): CouncilCreationForm
 }
 
 type Query {
@@ -58,14 +88,14 @@ type CouncilCreationForm {
   maxCouncilMembers: Int
   thresholdTarget: Int
   thresholdMin: Int
-  collaborators: [String]
+  collaborators: [String!]
 }
 
 type AllowlistInitialData {
   id: ID!
   form: CouncilCreationForm
-  admins: [String]
-  members: [String]
+  admins: [String!]
+  members: [String!]
 }
 
 type ElectionInitialData {
@@ -87,7 +117,7 @@ type TokenCriteria {
 type KycCriteria {
   id: ID!
   form: CouncilCreationForm
-  verifiers: [String]
+  verifiers: [String!]
 }
 
 enum MemberSelectionType {
@@ -98,4 +128,27 @@ enum MemberSelectionType {
 enum ThresholdType {
   ABSOLUTE
   RELATIVE
+}
+
+input AllowlistInput {
+  admins: [String!]!
+  members: [String!]!
+}
+
+input ElectionInput {
+  # Temporary placeholder field until real fields are needed
+  placeholder: Boolean
+}
+
+input TokenInput {
+  # Temporary placeholder field until real fields are needed
+  placeholder: Boolean
+}
+
+input AgreementInput {
+  agreement: String!
+}
+
+input KycInput {
+  verifiers: [String!]!
 }

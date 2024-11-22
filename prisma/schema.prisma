@@ -34,9 +34,9 @@ model Council {
 
 model CouncilCreationForm {
   id                    String   @id @default(cuid())
-  council               Council  @relation(fields: [councilId], references: [id])
-  councilId             String   @unique
-  creator               String
+  council               Council?  @relation(fields: [councilId], references: [id])
+  councilId             String?  @unique
+  creator               String?
   membersSelectionType  MemberSelectionType?
   membersAllowlist      AllowlistInitialData?
   membersElection       ElectionInitialData?

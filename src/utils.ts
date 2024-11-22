@@ -29,3 +29,7 @@ export function fromMemberSelectionType(
 ): string | null {
   return value ? value.toString() : null;
 }
+
+export function fromThresholdType(value: ThresholdType | null): string | null {
+  return value ? value.toString() : null;
+}

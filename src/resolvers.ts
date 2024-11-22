@@ -85,6 +85,179 @@ export const resolvers: Resolvers = {
       });
       return council;
     },
+    createCouncilCreationForm: async (
+      _,
+      {
+        councilId,
+        creator,
+        membersSelectionType,
+        thresholdType,
+        maxCouncilMembers,
+        thresholdTarget,
+        thresholdMin,
+        collaborators,
+        membersAllowlist,
+        membersElection,
+        agreementCriteria,
+        tokenCriteria,
+        kycCriteria,
+      }
+    ) => {
+      const form = await prisma.councilCreationForm.create({
+        data: {
+          council: councilId ? { connect: { id: councilId } } : undefined,
+          creator,
+          membersSelectionType,
+          thresholdType,
+          maxCouncilMembers,
+          thresholdTarget,
+          thresholdMin,
+          collaborators: collaborators || [],
+          membersAllowlist: membersAllowlist
+            ? {
+                create: {
+                  admins: membersAllowlist.admins,
+                  members: membersAllowlist.members,
+                },
+              }
+            : undefined,
+          membersElection: membersElection
+            ? {
+                create: {},
+              }
+            : undefined,
+          agreementCriteria: agreementCriteria
+            ? {
+                create: {
+                  agreement: agreementCriteria.agreement,
+                },
+              }
+            : undefined,
+          tokenCriteria: tokenCriteria
+            ? {
+                create: {},
+              }
+            : undefined,
+          kycCriteria: kycCriteria
+            ? {
+                create: {
+                  verifiers: kycCriteria.verifiers,
+                },
+              }
+            : undefined,
+        },
+        include: {
+          membersAllowlist: true,
+          membersElection: true,
+          agreementCriteria: true,
+          tokenCriteria: true,
+          kycCriteria: true,
+        },
+      });
+
+      return {
+        ...form,
+        membersSelectionType: toMemberSelectionType(form.membersSelectionType),
+        thresholdType: toThresholdType(form.thresholdType),
+      };
+    },
+    updateCouncilCreationForm: async (
+      _,
+      {
+        id,
+        creator,
+        membersSelectionType,
+        thresholdType,
+        maxCouncilMembers,
+        thresholdTarget,
+        thresholdMin,
+        collaborators,
+        membersAllowlist,
+        membersElection,
+        agreementCriteria,
+        tokenCriteria,
+        kycCriteria,
+      }
+    ) => {
+      const form = await prisma.councilCreationForm.update({
+        where: { id },
+        data: {
+          creator,
+          membersSelectionType,
+          thresholdType,
+          maxCouncilMembers,
+          thresholdTarget,
+          thresholdMin,
+          collaborators: collaborators || undefined,
+          membersAllowlist: membersAllowlist
+            ? {
+                upsert: {
+                  create: {
+                    admins: membersAllowlist.admins,
+                    members: membersAllowlist.members,
+                  },
+                  update: {
+                    admins: membersAllowlist.admins,
+                    members: membersAllowlist.members,
+                  },
+                },
+              }
+            : undefined,
+          membersElection: membersElection
+            ? {
+                upsert: {
+                  create: {},
+                  update: {},
+                },
+              }
+            : undefined,
+          agreementCriteria: agreementCriteria
+            ? {
+                upsert: {
+                  create: {
+                    agreement: agreementCriteria.agreement,
+                  },
+                  update: {
+                    agreement: agreementCriteria.agreement,
+                  },
+                },
+              }
+            : undefined,
+          tokenCriteria: tokenCriteria
+            ? {
+                upsert: {
+                  create: {},
+                  update: {},
+                },
+              }
+            : undefined,
+          kycCriteria: kycCriteria
+            ? {
+                upsert: {
+                  create: {
+                    verifiers: kycCriteria.verifiers,
+                  },
+                  update: {
+                    verifiers: kycCriteria.verifiers,
+                  },
+                },
+              }
+            : undefined,
+        },
+        include: {
+          membersAllowlist: true,
+          membersElection: true,
+          agreementCriteria: true,
+          tokenCriteria: true,
+          kycCriteria: true,
+        },
+      });
+      return {
+        ...form,
+        membersSelectionType: toMemberSelectionType(form.membersSelectionType),
+        thresholdType: toThresholdType(form.thresholdType),
+      };
+    },
   },
   Organization: {
     councils: (parent: GQLOrganization) => {
