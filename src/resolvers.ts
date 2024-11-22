@@ -20,6 +20,45 @@ export const resolvers: Resolvers = {
       const councils = await prisma.council.findMany();
       return councils;
     },
+    organization: async (_, { id }) => {
+      const organization = await prisma.organization.findUnique({
+        where: { id },
+      });
+      if (!organization) {
+        throw new Error(`Organization with ID ${id} not found`);
+      }
+      return organization;
+    },
+    council: async (_, { id }) => {
+      const council = await prisma.council.findUnique({
+        where: { id },
+      });
+      if (!council) {
+        throw new Error(`Council with ID ${id} not found`);
+      }
+      return council;
+    },
+    councilCreationForms: async () => {
+      const forms = await prisma.councilCreationForm.findMany();
+      return forms.map((form) => ({
+        ...form,
+        membersSelectionType: toMemberSelectionType(form.membersSelectionType),
+        thresholdType: toThresholdType(form.thresholdType),
+      }));
+    },
+    councilCreationForm: async (_, { id }) => {
+      const form = await prisma.councilCreationForm.findUnique({
+        where: { id },
+      });
+      if (!form) {
+        throw new Error(`Council creation form with ID ${id} not found`);
+      }
+      return {
+        ...form,
+        membersSelectionType: toMemberSelectionType(form.membersSelectionType),
+        thresholdType: toThresholdType(form.thresholdType),
+      };
+    },
   },
   Mutation: {
     createOrganization: async (_, { name }) => {

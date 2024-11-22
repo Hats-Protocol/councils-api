@@ -183,8 +183,27 @@ export type Organization = {
 
 export type Query = {
   __typename?: 'Query';
+  council?: Maybe<Council>;
+  councilCreationForm?: Maybe<CouncilCreationForm>;
+  councilCreationForms?: Maybe<Array<Maybe<CouncilCreationForm>>>;
   councils?: Maybe<Array<Maybe<Council>>>;
+  organization?: Maybe<Organization>;
   organizations?: Maybe<Array<Maybe<Organization>>>;
+};
+
+
+export type QueryCouncilArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryCouncilCreationFormArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryOrganizationArgs = {
+  id: Scalars['ID']['input'];
 };
 
 export enum ThresholdType {
@@ -395,7 +414,11 @@ export type OrganizationResolvers<ContextType = any, ParentType extends Resolver
 };
 
 export type QueryResolvers<ContextType = any, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
+  council?: Resolver<Maybe<ResolversTypes['Council']>, ParentType, ContextType, RequireFields<QueryCouncilArgs, 'id'>>;
+  councilCreationForm?: Resolver<Maybe<ResolversTypes['CouncilCreationForm']>, ParentType, ContextType, RequireFields<QueryCouncilCreationFormArgs, 'id'>>;
+  councilCreationForms?: Resolver<Maybe<Array<Maybe<ResolversTypes['CouncilCreationForm']>>>, ParentType, ContextType>;
   councils?: Resolver<Maybe<Array<Maybe<ResolversTypes['Council']>>>, ParentType, ContextType>;
+  organization?: Resolver<Maybe<ResolversTypes['Organization']>, ParentType, ContextType, RequireFields<QueryOrganizationArgs, 'id'>>;
   organizations?: Resolver<Maybe<Array<Maybe<ResolversTypes['Organization']>>>, ParentType, ContextType>;
 };
 
