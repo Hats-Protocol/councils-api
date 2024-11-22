@@ -140,12 +140,20 @@ export const resolvers: Resolvers = {
         agreementCriteria,
         tokenCriteria,
         kycCriteria,
+        organizationName,
+        councilName,
+        chain,
+        councilDescription,
       }
     ) => {
       const form = await prisma.councilCreationForm.create({
         data: {
           council: councilId ? { connect: { id: councilId } } : undefined,
           creator,
+          organizationName,
+          councilName,
+          chain,
+          councilDescription,
           membersSelectionType,
           thresholdType,
           maxCouncilMembers,
@@ -216,12 +224,20 @@ export const resolvers: Resolvers = {
         agreementCriteria,
         tokenCriteria,
         kycCriteria,
+        organizationName,
+        councilName,
+        chain,
+        councilDescription,
       }
     ) => {
       const form = await prisma.councilCreationForm.update({
         where: { id },
         data: {
           creator,
+          organizationName,
+          councilName,
+          chain,
+          councilDescription,
           membersSelectionType,
           thresholdType,
           maxCouncilMembers,
