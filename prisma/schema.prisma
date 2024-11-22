@@ -37,6 +37,10 @@ model CouncilCreationForm {
   council               Council?  @relation(fields: [councilId], references: [id])
   councilId             String?  @unique
   creator               String?
+  organizationName      String?
+  councilName           String?
+  chain                 Int?
+  councilDescription    String?
   membersSelectionType  MemberSelectionType?
   membersAllowlist      AllowlistInitialData?
   membersElection       ElectionInitialData?

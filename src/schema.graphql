@@ -33,6 +33,10 @@ type Mutation {
     agreementCriteria: AgreementInput
     tokenCriteria: TokenInput
     kycCriteria: KycInput
+    organizationName: String
+    councilName: String
+    chain: Int
+    councilDescription: String
   ): CouncilCreationForm
   updateCouncilCreationForm(
     id: ID!
@@ -48,6 +52,10 @@ type Mutation {
     agreementCriteria: AgreementInput
     tokenCriteria: TokenInput
     kycCriteria: KycInput
+    organizationName: String
+    councilName: String
+    chain: Int
+    councilDescription: String
   ): CouncilCreationForm
 }
 
@@ -82,6 +90,10 @@ type CouncilCreationForm {
   id: ID!
   council: Council
   creator: String
+  organizationName: String
+  councilName: String
+  chain: Int
+  councilDescription: String
   membersSelectionType: MemberSelectionType
   membersAllowlist: AllowlistInitialData
   membersElection: ElectionInitialData
