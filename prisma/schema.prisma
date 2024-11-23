@@ -34,10 +34,14 @@ model Council {
 
 model CouncilCreationForm {
   id                    String   @id @default(cuid())
-  council               Council  @relation(fields: [councilId], references: [id])
-  councilId             String   @unique
-  creator               String
-  membersSelectionType  MemberSelectionType
+  council               Council?  @relation(fields: [councilId], references: [id])
+  councilId             String?  @unique
+  creator               String?
+  organizationName      String?
+  councilName           String?
+  chain                 Int?
+  councilDescription    String?
+  membersSelectionType  MemberSelectionType?
   membersAllowlist      AllowlistInitialData?
   membersElection       ElectionInitialData?
   agreementCriteria     AgreementCriteria?
@@ -47,15 +51,15 @@ model CouncilCreationForm {
   maxCouncilMembers     Int?
   thresholdTarget       Int?
   thresholdMin          Int?
-  collaborators         String[]
+  collaborators         String[] @default([])
 }
 
 model AllowlistInitialData {
   id         String @id @default(cuid())
   form       CouncilCreationForm @relation(fields: [formId], references: [id])
   formId     String @unique
-  admins     String[]
-  members    String[]
+  admins     String[] @default([])
+  members    String[] @default([])
 }
 
 model ElectionInitialData {
@@ -68,7 +72,7 @@ model AgreementCriteria {
   id           String @id @default(cuid())
   form         CouncilCreationForm @relation(fields: [formId], references: [id])
   formId       String @unique
-  agreement    String
+  agreement    String?
 }
 
 model TokenCriteria {
@@ -81,7 +85,7 @@ model KycCriteria {
   id         String @id @default(cuid())
   form       CouncilCreationForm @relation(fields: [formId], references: [id])
   formId     String @unique
-  verifiers  String[]
+  verifiers  String[] @default([])
 }
 
 enum MemberSelectionType {
