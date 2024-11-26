@@ -5,9 +5,9 @@
   "scripts": {
     "start": "prisma generate && ts-node src/index.ts",
     "dev": "nodemon --exec ts-node src/index.ts",
-    "db:start": "docker-compose up -d",
-    "db:stop": "docker-compose down -v",
-    "db:reset": "docker-compose down -v && docker volume rm my-db && docker-compose up -d && npx prisma migrate reset",
+    "db:start": "docker compose up -d",
+    "db:stop": "docker compose down -v",
+    "db:reset": "docker compose down -v && docker volume rm my-db && docker compose up -d && npx prisma migrate reset",
     "lint": "eslint 'src/**/*.{ts,tsx}'",
     "migrate": "prisma migrate dev"
   },
