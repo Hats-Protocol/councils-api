@@ -57,6 +57,24 @@ type Mutation {
     chain: Int
     councilDescription: String
   ): CouncilCreationForm
+  createAllowlistInitialData(
+    formId: ID!
+    admins: [String!]
+    members: [String!]
+  ): AllowlistInitialData
+  updateAllowlistInitialData(
+    id: ID!
+    admins: [String!]
+    members: [String!]
+  ): AllowlistInitialData
+  createAgreementCriteria(formId: ID!, agreement: String): AgreementCriteria
+  updateAgreementCriteria(id: ID!, agreement: String): AgreementCriteria
+  createKycCriteria(formId: ID!, verifiers: [String!]): KycCriteria
+  updateKycCriteria(id: ID!, verifiers: [String!]): KycCriteria
+  createElectionInitialData(formId: ID!): ElectionInitialData
+  updateElectionInitialData(id: ID!): ElectionInitialData
+  createTokenCriteria(formId: ID!): TokenCriteria
+  updateTokenCriteria(id: ID!): TokenCriteria
 }
 
 type Query {
@@ -71,7 +89,7 @@ type Query {
 type Organization {
   id: ID!
   name: String!
-  councils: [Council]
+  councils: [Council]!
 }
 
 type Council {
@@ -104,14 +122,14 @@ type CouncilCreationForm {
   maxCouncilMembers: Int
   thresholdTarget: Int
   thresholdMin: Int
-  collaborators: [String!]
+  collaborators: [String!]!
 }
 
 type AllowlistInitialData {
   id: ID!
   form: CouncilCreationForm
-  admins: [String!]
-  members: [String!]
+  admins: [String!]!
+  members: [String!]!
 }
 
 type ElectionInitialData {
@@ -133,7 +151,7 @@ type TokenCriteria {
 type KycCriteria {
   id: ID!
   form: CouncilCreationForm
-  verifiers: [String!]
+  verifiers: [String!]!
 }
 
 enum MemberSelectionType {

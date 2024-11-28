@@ -4,6 +4,11 @@ import {
   Organization as GQLOrganization,
   Council as GQLCouncil,
   CouncilCreationForm as GQLCouncilCreationForm,
+  AllowlistInitialData as GQLAllowlistInitialData,
+  ElectionInitialData as GQLElectionInitialData,
+  AgreementCriteria as GQLAgreementCriteria,
+  TokenCriteria as GQLTokenCriteria,
+  KycCriteria as GQLKycCriteria,
 } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
 
@@ -14,7 +19,7 @@ export const resolvers: Resolvers = {
     organizations: async (_, __, { user }) => {
       console.log("user", user);
       const orgs = await prisma.organization.findMany();
-      return orgs;
+      return orgs as GQLOrganization[];
     },
     councils: async () => {
       const councils = await prisma.council.findMany();
@@ -27,7 +32,7 @@ export const resolvers: Resolvers = {
       if (!organization) {
         throw new Error(`Organization with ID ${id} not found`);
       }
-      return organization;
+      return organization as GQLOrganization;
     },
     council: async (_, { id }) => {
       const council = await prisma.council.findUnique({
@@ -65,14 +70,14 @@ export const resolvers: Resolvers = {
       const organization = await prisma.organization.create({
         data: { name },
       });
-      return organization;
+      return organization as GQLOrganization;
     },
     updateOrganization: async (_, { id, name }) => {
       const organization = await prisma.organization.update({
         where: { id },
         data: { name },
       });
-      return organization;
+      return organization as GQLOrganization;
     },
     createCouncil: async (
       _,
@@ -243,7 +248,8 @@ export const resolvers: Resolvers = {
           maxCouncilMembers,
           thresholdTarget,
           thresholdMin,
-          collaborators: collaborators || undefined,
+          collaborators: collaborators ?? undefined,
+
           membersAllowlist: membersAllowlist
             ? {
                 upsert: {
@@ -258,6 +264,7 @@ export const resolvers: Resolvers = {
                 },
               }
             : undefined,
+
           membersElection: membersElection
             ? {
                 upsert: {
@@ -266,6 +273,7 @@ export const resolvers: Resolvers = {
                 },
               }
             : undefined,
+
           agreementCriteria: agreementCriteria
             ? {
                 upsert: {
@@ -278,6 +286,7 @@ export const resolvers: Resolvers = {
                 },
               }
             : undefined,
+
           tokenCriteria: tokenCriteria
             ? {
                 upsert: {
@@ -286,6 +295,7 @@ export const resolvers: Resolvers = {
                 },
               }
             : undefined,
+
           kycCriteria: kycCriteria
             ? {
                 upsert: {
@@ -299,19 +309,99 @@ export const resolvers: Resolvers = {
               }
             : undefined,
         },
-        include: {
-          membersAllowlist: true,
-          membersElection: true,
-          agreementCriteria: true,
-          tokenCriteria: true,
-          kycCriteria: true,
-        },
       });
+
       return {
         ...form,
         membersSelectionType: toMemberSelectionType(form.membersSelectionType),
         thresholdType: toThresholdType(form.thresholdType),
       };
+    },
+    createAllowlistInitialData: async (_, { formId, admins, members }) => {
+      const allowlist = await prisma.allowlistInitialData.create({
+        data: {
+          form: { connect: { id: formId } },
+          admins: admins || [],
+          members: members || [],
+        },
+      });
+      return allowlist;
+    },
+    updateAllowlistInitialData: async (_, { id, admins, members }) => {
+      const allowlist = await prisma.allowlistInitialData.update({
+        where: { id },
+        data: {
+          admins: admins ?? undefined,
+          members: members ?? undefined,
+        },
+      });
+      return allowlist;
+    },
+    createAgreementCriteria: async (_, { formId, agreement }) => {
+      const agreementCriteria = await prisma.agreementCriteria.create({
+        data: {
+          form: { connect: { id: formId } },
+          agreement: agreement || null,
+        },
+      });
+      return agreementCriteria;
+    },
+    updateAgreementCriteria: async (_, { id, agreement }) => {
+      const agreementCriteria = await prisma.agreementCriteria.update({
+        where: { id },
+        data: {
+          agreement: agreement ?? undefined,
+        },
+      });
+      return agreementCriteria;
+    },
+    createKycCriteria: async (_, { formId, verifiers }) => {
+      const kycCriteria = await prisma.kycCriteria.create({
+        data: {
+          form: { connect: { id: formId } },
+          verifiers: verifiers || [],
+        },
+      });
+      return kycCriteria;
+    },
+    updateKycCriteria: async (_, { id, verifiers }) => {
+      const kycCriteria = await prisma.kycCriteria.update({
+        where: { id },
+        data: {
+          verifiers: verifiers ?? undefined,
+        },
+      });
+      return kycCriteria;
+    },
+    createElectionInitialData: async (_, { formId }) => {
+      const election = await prisma.electionInitialData.create({
+        data: {
+          form: { connect: { id: formId } },
+        },
+      });
+      return election;
+    },
+    updateElectionInitialData: async (_, { id }) => {
+      const election = await prisma.electionInitialData.update({
+        where: { id },
+        data: {},
+      });
+      return election;
+    },
+    createTokenCriteria: async (_, { formId }) => {
+      const tokenCriteria = await prisma.tokenCriteria.create({
+        data: {
+          form: { connect: { id: formId } },
+        },
+      });
+      return tokenCriteria;
+    },
+    updateTokenCriteria: async (_, { id }) => {
+      const tokenCriteria = await prisma.tokenCriteria.update({
+        where: { id },
+        data: {},
+      });
+      return tokenCriteria;
     },
   },
   Organization: {
@@ -332,7 +422,7 @@ export const resolvers: Resolvers = {
         throw new Error(`Council with ID ${parent.id} not found`);
       }
 
-      return council.organization;
+      return council.organization as GQLOrganization;
     },
     creationForm: async (parent: GQLCouncil) => {
       const council = await prisma.council.findUnique({
@@ -432,6 +522,106 @@ export const resolvers: Resolvers = {
       }
 
       return councilCreationForm.kycCriteria;
+    },
+  },
+  AllowlistInitialData: {
+    form: async (parent: GQLAllowlistInitialData) => {
+      const allowlist = await prisma.allowlistInitialData.findUnique({
+        where: { id: parent.id },
+        include: { form: true },
+      });
+
+      if (!allowlist) {
+        throw new Error(`Allowlist with ID ${parent.id} not found`);
+      }
+
+      return {
+        ...allowlist.form,
+        membersSelectionType: toMemberSelectionType(
+          allowlist.form.membersSelectionType
+        ),
+        thresholdType: toThresholdType(allowlist.form.thresholdType),
+      };
+    },
+  },
+  ElectionInitialData: {
+    form: async (parent: GQLElectionInitialData) => {
+      const election = await prisma.electionInitialData.findUnique({
+        where: { id: parent.id },
+        include: { form: true },
+      });
+
+      if (!election) {
+        throw new Error(`Election with ID ${parent.id} not found`);
+      }
+
+      return {
+        ...election.form,
+        membersSelectionType: toMemberSelectionType(
+          election.form.membersSelectionType
+        ),
+        thresholdType: toThresholdType(election.form.thresholdType),
+      };
+    },
+  },
+  AgreementCriteria: {
+    form: async (parent: GQLAgreementCriteria) => {
+      const agreement = await prisma.agreementCriteria.findUnique({
+        where: { id: parent.id },
+        include: { form: true },
+      });
+
+      if (!agreement) {
+        throw new Error(`Agreement criteria with ID ${parent.id} not found`);
+      }
+
+      return {
+        ...agreement.form,
+        membersSelectionType: toMemberSelectionType(
+          agreement.form.membersSelectionType
+        ),
+        thresholdType: toThresholdType(agreement.form.thresholdType),
+      };
+    },
+  },
+  TokenCriteria: {
+    form: async (parent: GQLTokenCriteria) => {
+      const token = await prisma.tokenCriteria.findUnique({
+        where: { id: parent.id },
+        include: { form: true },
+      });
+
+      if (!token) {
+        throw new Error(`Token criteria with ID ${parent.id} not found`);
+      }
+
+      return {
+        ...token.form,
+        membersSelectionType: toMemberSelectionType(
+          token.form.membersSelectionType
+        ),
+        thresholdType: toThresholdType(token.form.thresholdType),
+      };
+    },
+  },
+  KycCriteria: {
+    form: async (parent: GQLKycCriteria) => {
+      const kyc = await prisma.kycCriteria.findUnique({
+        where: { id: parent.id },
+        include: { form: true },
+      });
+
+      if (!kyc) {
+        throw new Error(`KYC criteria with ID ${parent.id} not found`);
+      }
+
+      return {
+        ...kyc.form,
+        membersSelectionType: toMemberSelectionType(
+          kyc.form.membersSelectionType
+        ),
+        thresholdType: toThresholdType(kyc.form.thresholdType),
+      };
     },
   },
 };
