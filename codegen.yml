@@ -5,3 +5,10 @@ generates:
     plugins:
       - "typescript"
       - "typescript-resolvers"
+    config:
+      resolversType: PromiseType
+      mappers:
+        Organization: "@prisma/client#Organization"
+        Council: "@prisma/client#Council"
+        User: "@prisma/client#User"
+        CouncilCreationForm: "@prisma/client#CouncilCreationForm"

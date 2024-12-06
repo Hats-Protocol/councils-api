@@ -32,6 +32,17 @@ model Council {
   creationForm            CouncilCreationForm?
 }
 
+model User {
+  address         String   @id
+  email           String   @unique
+  name            String?
+  
+  memberOf        CouncilCreationForm[] @relation("Members")
+  adminOf         CouncilCreationForm[] @relation("Admins")
+  agreementAdminOf CouncilCreationForm[] @relation("AgreementAdmins")
+  complianceAdminOf CouncilCreationForm[] @relation("ComplianceAdmins")
+}
+
 model CouncilCreationForm {
   id                    String   @id @default(cuid())
   council               Council?  @relation(fields: [councilId], references: [id])
@@ -42,50 +53,20 @@ model CouncilCreationForm {
   chain                 Int?
   councilDescription    String?
   membersSelectionType  MemberSelectionType?
-  membersAllowlist      AllowlistInitialData?
-  membersElection       ElectionInitialData?
-  agreementCriteria     AgreementCriteria?
-  tokenCriteria         TokenCriteria?
-  kycCriteria           KycCriteria?
   thresholdType         ThresholdType?
   maxCouncilMembers     Int?
   thresholdTarget       Int?
   thresholdMin          Int?
   collaborators         String[] @default([])
-}
+  agreement            String?
+  signAgreement     Boolean @default(false)
+  holdTokens        Boolean @default(false)
+  passCompliance    Boolean @default(false)
 
-model AllowlistInitialData {
-  id         String @id @default(cuid())
-  form       CouncilCreationForm @relation(fields: [formId], references: [id])
-  formId     String @unique
-  admins     String[] @default([])
-  members    String[] @default([])
-}
-
-model ElectionInitialData {
-  id         String @id @default(cuid())
-  form       CouncilCreationForm @relation(fields: [formId], references: [id])
-  formId     String @unique
-}
-
-model AgreementCriteria {
-  id           String @id @default(cuid())
-  form         CouncilCreationForm @relation(fields: [formId], references: [id])
-  formId       String @unique
-  agreement    String?
-}
-
-model TokenCriteria {
-  id         String @id @default(cuid())
-  form       CouncilCreationForm @relation(fields: [formId], references: [id])
-  formId     String @unique
-}
-
-model KycCriteria {
-  id         String @id @default(cuid())
-  form       CouncilCreationForm @relation(fields: [formId], references: [id])
-  formId     String @unique
-  verifiers  String[] @default([])
+  members              User[] @relation("Members")
+  admins               User[] @relation("Admins")
+  agreementAdmins      User[] @relation("AgreementAdmins")
+  complianceAdmins     User[] @relation("ComplianceAdmins")
 }
 
 enum MemberSelectionType {
