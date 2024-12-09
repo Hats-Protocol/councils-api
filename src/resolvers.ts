@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import { Resolvers } from "./generated/graphql";
+import { GQLResolvers } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
 
 const prisma = new PrismaClient();
@@ -32,7 +32,7 @@ const checkDuplicateAddressesInRole = (
   }
 };
 
-export const resolvers: Resolvers = {
+export const resolvers: GQLResolvers = {
   Query: {
     organizations: async () => {
       return prisma.organization.findMany();

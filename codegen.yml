@@ -8,7 +8,8 @@ generates:
     config:
       resolversType: PromiseType
       mappers:
-        Organization: "@prisma/client#Organization"
-        Council: "@prisma/client#Council"
-        User: "@prisma/client#User"
-        CouncilCreationForm: "@prisma/client#CouncilCreationForm"
+        Organization: "@prisma/client#Organization as PrismaOrganization"
+        Council: "@prisma/client#Council as PrismaCouncil"
+        User: "@prisma/client#User as PrismaUser"
+        CouncilCreationForm: "@prisma/client#CouncilCreationForm as PrismaCouncilCreationForm"
+      typesPrefix: GQL
