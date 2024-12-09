@@ -343,4 +343,59 @@ export const resolvers: GQLResolvers = {
       });
     },
   },
+
+  CouncilCreationForm: {
+    council: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
+        where: { id: parent.id },
+        include: { council: true },
+      });
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+      return form.council;
+    },
+
+    members: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
+        where: { id: parent.id },
+        include: { members: true },
+      });
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+      return form.members;
+    },
+
+    admins: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
+        where: { id: parent.id },
+        include: { admins: true },
+      });
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+      return form.admins;
+    },
+
+    agreementAdmins: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
+        where: { id: parent.id },
+        include: { agreementAdmins: true },
+      });
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+      return form.agreementAdmins;
+    },
+
+    complianceAdmins: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
+        where: { id: parent.id },
+        include: { complianceAdmins: true },
+      });
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+      return form.complianceAdmins;
+    },
+
+    memberRequirements: (parent) => {
+      return {
+        signAgreement: parent.signAgreement,
+        holdTokens: parent.holdTokens,
+        passCompliance: parent.passCompliance,
+      };
+    },
+  },
 };
