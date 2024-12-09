@@ -80,6 +80,7 @@ export type Mutation = {
   updateCouncil: Council;
   updateCouncilCreationForm: CouncilCreationForm;
   updateOrganization: Organization;
+  updateUser: User;
 };
 
 
@@ -102,7 +103,6 @@ export type MutationCreateCouncilCreationFormArgs = {
   collaborators?: InputMaybe<Array<Scalars['String']['input']>>;
   complianceAdmins?: InputMaybe<Array<UserInput>>;
   councilDescription?: InputMaybe<Scalars['String']['input']>;
-  councilId?: InputMaybe<Scalars['ID']['input']>;
   councilName?: InputMaybe<Scalars['String']['input']>;
   creator?: InputMaybe<Scalars['String']['input']>;
   maxCouncilMembers?: InputMaybe<Scalars['Int']['input']>;
@@ -166,6 +166,14 @@ export type MutationUpdateOrganizationArgs = {
   name: Scalars['String']['input'];
 };
 
+
+export type MutationUpdateUserArgs = {
+  address?: InputMaybe<Scalars['String']['input']>;
+  email?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type Organization = {
   __typename?: 'Organization';
   councils: Array<Council>;
@@ -202,7 +210,7 @@ export type QueryOrganizationArgs = {
 
 
 export type QueryUserArgs = {
-  address: Scalars['String']['input'];
+  id: Scalars['ID']['input'];
 };
 
 export enum ThresholdType {
@@ -217,6 +225,7 @@ export type User = {
   agreementAdminOf: Array<CouncilCreationForm>;
   complianceAdminOf: Array<CouncilCreationForm>;
   email: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
   memberOf: Array<CouncilCreationForm>;
   name?: Maybe<Scalars['String']['output']>;
 };
@@ -224,6 +233,7 @@ export type User = {
 export type UserInput = {
   address: Scalars['String']['input'];
   email: Scalars['String']['input'];
+  id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -383,6 +393,7 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
   updateCouncil?: Resolver<ResolversTypes['Council'], ParentType, ContextType, RequireFields<MutationUpdateCouncilArgs, 'deployed' | 'id'>>;
   updateCouncilCreationForm?: Resolver<ResolversTypes['CouncilCreationForm'], ParentType, ContextType, RequireFields<MutationUpdateCouncilCreationFormArgs, 'id'>>;
   updateOrganization?: Resolver<ResolversTypes['Organization'], ParentType, ContextType, RequireFields<MutationUpdateOrganizationArgs, 'id' | 'name'>>;
+  updateUser?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateUserArgs, 'id'>>;
 };
 
 export type OrganizationResolvers<ContextType = any, ParentType extends ResolversParentTypes['Organization'] = ResolversParentTypes['Organization']> = {
@@ -399,7 +410,7 @@ export type QueryResolvers<ContextType = any, ParentType extends ResolversParent
   councils?: Resolver<Array<ResolversTypes['Council']>, ParentType, ContextType>;
   organization?: Resolver<ResolversTypes['Organization'], ParentType, ContextType, RequireFields<QueryOrganizationArgs, 'id'>>;
   organizations?: Resolver<Array<ResolversTypes['Organization']>, ParentType, ContextType>;
-  user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryUserArgs, 'address'>>;
+  user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryUserArgs, 'id'>>;
   users?: Resolver<Array<ResolversTypes['User']>, ParentType, ContextType>;
 };
 
@@ -409,6 +420,7 @@ export type UserResolvers<ContextType = any, ParentType extends ResolversParentT
   agreementAdminOf?: Resolver<Array<ResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   complianceAdminOf?: Resolver<Array<ResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   memberOf?: Resolver<Array<ResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;

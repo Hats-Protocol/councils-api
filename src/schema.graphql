@@ -21,7 +21,6 @@ type Mutation {
   ): Council!
   createUser(address: String!, email: String!, name: String): User!
   createCouncilCreationForm(
-    councilId: ID
     creator: String
     organizationName: String
     councilName: String
@@ -60,6 +59,7 @@ type Mutation {
     complianceAdmins: [UserInput!]
     memberRequirements: MemberRequirementsInput
   ): CouncilCreationForm!
+  updateUser(id: ID!, address: String, email: String, name: String): User!
 }
 
 type Query {
@@ -70,7 +70,7 @@ type Query {
   councilCreationForms: [CouncilCreationForm!]!
   councilCreationForm(id: ID!): CouncilCreationForm!
   users: [User!]!
-  user(address: String!): User
+  user(id: ID!): User
 }
 
 type Organization {
@@ -92,6 +92,7 @@ type Council {
 }
 
 type User {
+  id: ID!
   address: String!
   email: String!
   name: String
@@ -102,6 +103,7 @@ type User {
 }
 
 input UserInput {
+  id: ID!
   address: String!
   email: String!
   name: String

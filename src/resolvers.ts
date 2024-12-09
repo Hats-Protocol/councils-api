@@ -4,6 +4,34 @@ import { toMemberSelectionType, toThresholdType } from "./utils";
 
 const prisma = new PrismaClient();
 
+// Helper function to check for duplicate addresses within a role
+const checkDuplicateAddressesInRole = (
+  users:
+    | { id: string; address: string; email: string; name?: string | null }[]
+    | undefined
+    | null,
+  roleName: string
+) => {
+  if (!users) return;
+
+  const addressCounts = users.reduce((acc, user) => {
+    acc[user.address] = (acc[user.address] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const duplicateAddresses = Object.entries(addressCounts)
+    .filter(([, count]) => count > 1)
+    .map(([address]) => address);
+
+  if (duplicateAddresses.length > 0) {
+    throw new Error(
+      `Duplicate addresses found in ${roleName} role: ${duplicateAddresses.join(
+        ", "
+      )}`
+    );
+  }
+};
+
 export const resolvers: Resolvers = {
   Query: {
     organizations: async () => {
@@ -14,13 +42,13 @@ export const resolvers: Resolvers = {
       return prisma.council.findMany();
     },
 
-    organization: async (_, { id }) => {
+    organization: async (__, { id }) => {
       const org = await prisma.organization.findUnique({ where: { id } });
       if (!org) throw new Error(`Organization with ID ${id} not found`);
       return org;
     },
 
-    council: async (_, { id }) => {
+    council: async (__, { id }) => {
       const council = await prisma.council.findUnique({ where: { id } });
       if (!council) throw new Error(`Council with ID ${id} not found`);
       return council;
@@ -42,7 +70,7 @@ export const resolvers: Resolvers = {
       }));
     },
 
-    councilCreationForm: async (_, { id }) => {
+    councilCreationForm: async (__, { id }) => {
       const form = await prisma.councilCreationForm.findUnique({
         where: { id },
         include: {
@@ -64,15 +92,15 @@ export const resolvers: Resolvers = {
       return prisma.user.findMany();
     },
 
-    user: async (_, { address }) => {
+    user: async (__, { id }) => {
       return prisma.user.findUnique({
-        where: { address },
+        where: { id },
       });
     },
   },
 
   Mutation: {
-    createUser: async (_, { address, email, name }) => {
+    createUser: async (__, { address, email, name }) => {
       return prisma.user.create({
         data: {
           address,
@@ -83,9 +111,8 @@ export const resolvers: Resolvers = {
     },
 
     createCouncilCreationForm: async (
-      _,
+      __,
       {
-        councilId,
         creator,
         organizationName,
         councilName,
@@ -105,9 +132,14 @@ export const resolvers: Resolvers = {
         memberRequirements,
       }
     ) => {
+      // Check for duplicates within each role
+      checkDuplicateAddressesInRole(members, "members");
+      checkDuplicateAddressesInRole(admins, "admins");
+      checkDuplicateAddressesInRole(agreementAdmins, "agreement admins");
+      checkDuplicateAddressesInRole(complianceAdmins, "compliance admins");
+
       const form = await prisma.councilCreationForm.create({
         data: {
-          council: councilId ? { connect: { id: councilId } } : undefined,
           creator,
           organizationName,
           councilName,
@@ -124,19 +156,16 @@ export const resolvers: Resolvers = {
           holdTokens: memberRequirements?.holdTokens ?? false,
           passCompliance: memberRequirements?.passCompliance ?? false,
           members: {
-            connect: members?.map((user) => ({ address: user.address })) || [],
+            connect: members?.map((user) => ({ id: user.id })) || [],
           },
           admins: {
-            connect: admins?.map((user) => ({ address: user.address })) || [],
+            connect: admins?.map((user) => ({ id: user.id })) || [],
           },
           agreementAdmins: {
-            connect:
-              agreementAdmins?.map((user) => ({ address: user.address })) || [],
+            connect: agreementAdmins?.map((user) => ({ id: user.id })) || [],
           },
           complianceAdmins: {
-            connect:
-              complianceAdmins?.map((user) => ({ address: user.address })) ||
-              [],
+            connect: complianceAdmins?.map((user) => ({ id: user.id })) || [],
           },
         },
         include: {
@@ -155,7 +184,7 @@ export const resolvers: Resolvers = {
     },
 
     updateCouncilCreationForm: async (
-      _,
+      __,
       {
         id,
         creator,
@@ -177,6 +206,12 @@ export const resolvers: Resolvers = {
         memberRequirements,
       }
     ) => {
+      // Check for duplicates within each role
+      checkDuplicateAddressesInRole(members, "members");
+      checkDuplicateAddressesInRole(admins, "admins");
+      checkDuplicateAddressesInRole(agreementAdmins, "agreement admins");
+      checkDuplicateAddressesInRole(complianceAdmins, "compliance admins");
+
       const form = await prisma.councilCreationForm.update({
         where: { id },
         data: {
@@ -197,24 +232,22 @@ export const resolvers: Resolvers = {
           passCompliance: memberRequirements?.passCompliance ?? undefined,
           members: members
             ? {
-                set: members.map((user) => ({ address: user.address })),
+                set: members.map((user) => ({ id: user.id })),
               }
             : undefined,
           admins: admins
             ? {
-                set: admins.map((user) => ({ address: user.address })),
+                set: admins.map((user) => ({ id: user.id })),
               }
             : undefined,
           agreementAdmins: agreementAdmins
             ? {
-                set: agreementAdmins.map((user) => ({ address: user.address })),
+                set: agreementAdmins.map((user) => ({ id: user.id })),
               }
             : undefined,
           complianceAdmins: complianceAdmins
             ? {
-                set: complianceAdmins.map((user) => ({
-                  address: user.address,
-                })),
+                set: complianceAdmins.map((user) => ({ id: user.id })),
               }
             : undefined,
         },
@@ -231,6 +264,17 @@ export const resolvers: Resolvers = {
         membersSelectionType: toMemberSelectionType(form.membersSelectionType),
         thresholdType: toThresholdType(form.thresholdType),
       };
+    },
+
+    updateUser: async (__, { id, address, email, name }) => {
+      return prisma.user.update({
+        where: { id },
+        data: {
+          address: address ?? undefined,
+          email: email ?? undefined,
+          name: name ?? undefined,
+        },
+      });
     },
 
     // ... keep existing organization and council mutations ...
