@@ -41,6 +41,7 @@ export type GQLCouncilCreationForm = {
   council?: Maybe<GQLCouncil>;
   councilDescription?: Maybe<Scalars['String']['output']>;
   councilName?: Maybe<Scalars['String']['output']>;
+  createComplianceAdminRole: Scalars['Boolean']['output'];
   creator?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   maxCouncilMembers?: Maybe<Scalars['Int']['output']>;
@@ -104,6 +105,7 @@ export type GQLMutationCreateCouncilCreationFormArgs = {
   complianceAdmins?: InputMaybe<Array<GQLUserInput>>;
   councilDescription?: InputMaybe<Scalars['String']['input']>;
   councilName?: InputMaybe<Scalars['String']['input']>;
+  createComplianceAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   creator?: InputMaybe<Scalars['String']['input']>;
   maxCouncilMembers?: InputMaybe<Scalars['Int']['input']>;
   memberRequirements?: InputMaybe<GQLMemberRequirementsInput>;
@@ -148,6 +150,7 @@ export type GQLMutationUpdateCouncilCreationFormArgs = {
   complianceAdmins?: InputMaybe<Array<GQLUserInput>>;
   councilDescription?: InputMaybe<Scalars['String']['input']>;
   councilName?: InputMaybe<Scalars['String']['input']>;
+  createComplianceAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   creator?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   maxCouncilMembers?: InputMaybe<Scalars['Int']['input']>;
@@ -365,6 +368,7 @@ export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extend
   council?: Resolver<Maybe<GQLResolversTypes['Council']>, ParentType, ContextType>;
   councilDescription?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   councilName?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  createComplianceAdminRole?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType>;
   creator?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
   maxCouncilMembers?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;

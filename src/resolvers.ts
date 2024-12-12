@@ -130,6 +130,7 @@ export const resolvers: GQLResolvers = {
         agreement,
         complianceAdmins,
         memberRequirements,
+        createComplianceAdminRole = false,
       }
     ) => {
       // Check for duplicates within each role
@@ -155,6 +156,7 @@ export const resolvers: GQLResolvers = {
           signAgreement: memberRequirements?.signAgreement ?? false,
           holdTokens: memberRequirements?.holdTokens ?? false,
           passCompliance: memberRequirements?.passCompliance ?? false,
+          createComplianceAdminRole: createComplianceAdminRole ?? false,
           members: {
             connect: members?.map((user) => ({ id: user.id })) || [],
           },
@@ -204,6 +206,7 @@ export const resolvers: GQLResolvers = {
         agreement,
         complianceAdmins,
         memberRequirements,
+        createComplianceAdminRole,
       }
     ) => {
       // Check for duplicates within each role
@@ -230,6 +233,7 @@ export const resolvers: GQLResolvers = {
           signAgreement: memberRequirements?.signAgreement ?? undefined,
           holdTokens: memberRequirements?.holdTokens ?? undefined,
           passCompliance: memberRequirements?.passCompliance ?? undefined,
+          createComplianceAdminRole: createComplianceAdminRole ?? undefined,
           members: members
             ? {
                 set: members.map((user) => ({ id: user.id })),
