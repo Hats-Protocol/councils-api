@@ -156,19 +156,27 @@ export const resolvers: GQLResolvers = {
           signAgreement: memberRequirements?.signAgreement ?? false,
           holdTokens: memberRequirements?.holdTokens ?? false,
           passCompliance: memberRequirements?.passCompliance ?? false,
-          createComplianceAdminRole: createComplianceAdminRole,
-          members: {
-            connect: members?.map((user) => ({ id: user.id })) || [],
-          },
-          admins: {
-            connect: admins?.map((user) => ({ id: user.id })) || [],
-          },
-          agreementAdmins: {
-            connect: agreementAdmins?.map((user) => ({ id: user.id })) || [],
-          },
-          complianceAdmins: {
-            connect: complianceAdmins?.map((user) => ({ id: user.id })) || [],
-          },
+          createComplianceAdminRole,
+          members: members
+            ? {
+                connect: members.map((user) => ({ id: user.id })),
+              }
+            : undefined,
+          admins: admins
+            ? {
+                connect: admins.map((user) => ({ id: user.id })),
+              }
+            : undefined,
+          agreementAdmins: agreementAdmins
+            ? {
+                connect: agreementAdmins.map((user) => ({ id: user.id })),
+              }
+            : undefined,
+          complianceAdmins: complianceAdmins
+            ? {
+                connect: complianceAdmins.map((user) => ({ id: user.id })),
+              }
+            : undefined,
         },
         include: {
           members: true,
