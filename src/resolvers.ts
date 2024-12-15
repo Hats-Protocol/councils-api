@@ -177,6 +177,10 @@ export const resolvers: GQLResolvers = {
                 connect: complianceAdmins.map((user) => ({ id: user.id })),
               }
             : undefined,
+          membersSet: members !== undefined,
+          adminsSet: admins !== undefined,
+          agreementAdminsSet: agreementAdmins !== undefined,
+          complianceAdminsSet: complianceAdmins !== undefined,
         },
         include: {
           members: true,
@@ -262,6 +266,11 @@ export const resolvers: GQLResolvers = {
                 set: complianceAdmins.map((user) => ({ id: user.id })),
               }
             : undefined,
+          membersSet: members !== undefined ? true : undefined,
+          adminsSet: admins !== undefined ? true : undefined,
+          agreementAdminsSet: agreementAdmins !== undefined ? true : undefined,
+          complianceAdminsSet:
+            complianceAdmins !== undefined ? true : undefined,
         },
         include: {
           members: true,
@@ -372,7 +381,7 @@ export const resolvers: GQLResolvers = {
         include: { members: true },
       });
       if (!form) throw new Error(`Form with ID ${parent.id} not found`);
-      return form.members;
+      return form.membersSet ? form.members : null;
     },
 
     admins: async (parent) => {
@@ -381,7 +390,7 @@ export const resolvers: GQLResolvers = {
         include: { admins: true },
       });
       if (!form) throw new Error(`Form with ID ${parent.id} not found`);
-      return form.admins;
+      return form.adminsSet ? form.admins : null;
     },
 
     agreementAdmins: async (parent) => {
@@ -390,7 +399,7 @@ export const resolvers: GQLResolvers = {
         include: { agreementAdmins: true },
       });
       if (!form) throw new Error(`Form with ID ${parent.id} not found`);
-      return form.agreementAdmins;
+      return form.agreementAdminsSet ? form.agreementAdmins : null;
     },
 
     complianceAdmins: async (parent) => {
@@ -399,7 +408,7 @@ export const resolvers: GQLResolvers = {
         include: { complianceAdmins: true },
       });
       if (!form) throw new Error(`Form with ID ${parent.id} not found`);
-      return form.complianceAdmins;
+      return form.complianceAdminsSet ? form.complianceAdmins : null;
     },
 
     memberRequirements: (parent) => {

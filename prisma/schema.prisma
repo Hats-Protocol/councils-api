@@ -65,6 +65,12 @@ model CouncilCreationForm {
   passCompliance    Boolean @default(false)
   createComplianceAdminRole Boolean?
 
+  // Flags to track if relations were set
+  membersSet            Boolean @default(false)
+  adminsSet            Boolean @default(false)
+  agreementAdminsSet   Boolean @default(false)
+  complianceAdminsSet  Boolean @default(false)
+  
   members              User[] @relation("Members")
   admins               User[] @relation("Admins")
   agreementAdmins      User[] @relation("AgreementAdmins")
