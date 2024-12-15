@@ -63,7 +63,7 @@ model CouncilCreationForm {
   signAgreement     Boolean @default(false)
   holdTokens        Boolean @default(false)
   passCompliance    Boolean @default(false)
-  createComplianceAdminRole Boolean  @default(false)
+  createComplianceAdminRole Boolean?
 
   members              User[] @relation("Members")
   admins               User[] @relation("Admins")

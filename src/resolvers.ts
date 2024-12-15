@@ -130,7 +130,7 @@ export const resolvers: GQLResolvers = {
         agreement,
         complianceAdmins,
         memberRequirements,
-        createComplianceAdminRole = false,
+        createComplianceAdminRole,
       }
     ) => {
       // Check for duplicates within each role
@@ -156,7 +156,7 @@ export const resolvers: GQLResolvers = {
           signAgreement: memberRequirements?.signAgreement ?? false,
           holdTokens: memberRequirements?.holdTokens ?? false,
           passCompliance: memberRequirements?.passCompliance ?? false,
-          createComplianceAdminRole: createComplianceAdminRole ?? false,
+          createComplianceAdminRole: createComplianceAdminRole,
           members: {
             connect: members?.map((user) => ({ id: user.id })) || [],
           },

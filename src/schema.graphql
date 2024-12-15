@@ -125,13 +125,13 @@ type CouncilCreationForm {
   thresholdTarget: Int
   thresholdMin: Int
   collaborators: [String!]!
-  members: [User!]!
-  admins: [User!]!
-  agreementAdmins: [User!]!
+  members: [User!]
+  admins: [User!]
+  agreementAdmins: [User!]
   agreement: String
-  complianceAdmins: [User!]!
+  complianceAdmins: [User!]
   memberRequirements: MemberRequirements
-  createComplianceAdminRole: Boolean!
+  createComplianceAdminRole: Boolean
 }
 
 type MemberRequirements {
