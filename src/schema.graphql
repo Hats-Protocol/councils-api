@@ -39,6 +39,7 @@ type Mutation {
     complianceAdmins: [UserInput!]
     memberRequirements: MemberRequirementsInput
     createComplianceAdminRole: Boolean
+    createAgreementAdminRole: Boolean
   ): CouncilCreationForm!
   updateCouncilCreationForm(
     id: ID!
@@ -60,6 +61,7 @@ type Mutation {
     complianceAdmins: [UserInput!]
     memberRequirements: MemberRequirementsInput
     createComplianceAdminRole: Boolean
+    createAgreementAdminRole: Boolean
   ): CouncilCreationForm!
   updateUser(id: ID!, address: String, email: String, name: String): User!
 }
@@ -132,6 +134,7 @@ type CouncilCreationForm {
   complianceAdmins: [User!]
   memberRequirements: MemberRequirements
   createComplianceAdminRole: Boolean
+  createAgreementAdminRole: Boolean
 }
 
 type MemberRequirements {

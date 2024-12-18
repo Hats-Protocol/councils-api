@@ -41,6 +41,7 @@ export type GQLCouncilCreationForm = {
   council?: Maybe<GQLCouncil>;
   councilDescription?: Maybe<Scalars['String']['output']>;
   councilName?: Maybe<Scalars['String']['output']>;
+  createAgreementAdminRole?: Maybe<Scalars['Boolean']['output']>;
   createComplianceAdminRole?: Maybe<Scalars['Boolean']['output']>;
   creator?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
@@ -105,6 +106,7 @@ export type GQLMutationCreateCouncilCreationFormArgs = {
   complianceAdmins?: InputMaybe<Array<GQLUserInput>>;
   councilDescription?: InputMaybe<Scalars['String']['input']>;
   councilName?: InputMaybe<Scalars['String']['input']>;
+  createAgreementAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   createComplianceAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   creator?: InputMaybe<Scalars['String']['input']>;
   maxCouncilMembers?: InputMaybe<Scalars['Int']['input']>;
@@ -150,6 +152,7 @@ export type GQLMutationUpdateCouncilCreationFormArgs = {
   complianceAdmins?: InputMaybe<Array<GQLUserInput>>;
   councilDescription?: InputMaybe<Scalars['String']['input']>;
   councilName?: InputMaybe<Scalars['String']['input']>;
+  createAgreementAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   createComplianceAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   creator?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
@@ -368,6 +371,7 @@ export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extend
   council?: Resolver<Maybe<GQLResolversTypes['Council']>, ParentType, ContextType>;
   councilDescription?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   councilName?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  createAgreementAdminRole?: Resolver<Maybe<GQLResolversTypes['Boolean']>, ParentType, ContextType>;
   createComplianceAdminRole?: Resolver<Maybe<GQLResolversTypes['Boolean']>, ParentType, ContextType>;
   creator?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
