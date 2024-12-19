@@ -50,6 +50,7 @@ export type GQLCouncilCreationForm = {
   members?: Maybe<Array<GQLUser>>;
   membersSelectionType?: Maybe<GQLMemberSelectionType>;
   organizationName?: Maybe<Scalars['String']['output']>;
+  payer?: Maybe<GQLUser>;
   thresholdMin?: Maybe<Scalars['Int']['output']>;
   thresholdTarget?: Maybe<Scalars['Int']['output']>;
   thresholdType?: Maybe<GQLThresholdType>;
@@ -114,6 +115,7 @@ export type GQLMutationCreateCouncilCreationFormArgs = {
   members?: InputMaybe<Array<GQLUserInput>>;
   membersSelectionType?: InputMaybe<GQLMemberSelectionType>;
   organizationName?: InputMaybe<Scalars['String']['input']>;
+  payer?: InputMaybe<GQLUserInput>;
   thresholdMin?: InputMaybe<Scalars['Int']['input']>;
   thresholdTarget?: InputMaybe<Scalars['Int']['input']>;
   thresholdType?: InputMaybe<GQLThresholdType>;
@@ -129,6 +131,7 @@ export type GQLMutationCreateUserArgs = {
   address: Scalars['String']['input'];
   email: Scalars['String']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
+  telegram?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -161,6 +164,7 @@ export type GQLMutationUpdateCouncilCreationFormArgs = {
   members?: InputMaybe<Array<GQLUserInput>>;
   membersSelectionType?: InputMaybe<GQLMemberSelectionType>;
   organizationName?: InputMaybe<Scalars['String']['input']>;
+  payer?: InputMaybe<GQLUserInput>;
   thresholdMin?: InputMaybe<Scalars['Int']['input']>;
   thresholdTarget?: InputMaybe<Scalars['Int']['input']>;
   thresholdType?: InputMaybe<GQLThresholdType>;
@@ -178,6 +182,7 @@ export type GQLMutationUpdateUserArgs = {
   email?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
+  telegram?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type GQLOrganization = {
@@ -234,6 +239,7 @@ export type GQLUser = {
   id: Scalars['ID']['output'];
   memberOf: Array<GQLCouncilCreationForm>;
   name?: Maybe<Scalars['String']['output']>;
+  telegram?: Maybe<Scalars['String']['output']>;
 };
 
 export type GQLUserInput = {
@@ -241,6 +247,7 @@ export type GQLUserInput = {
   email: Scalars['String']['input'];
   id: Scalars['ID']['input'];
   name?: InputMaybe<Scalars['String']['input']>;
+  telegram?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -380,6 +387,7 @@ export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extend
   members?: Resolver<Maybe<Array<GQLResolversTypes['User']>>, ParentType, ContextType>;
   membersSelectionType?: Resolver<Maybe<GQLResolversTypes['MemberSelectionType']>, ParentType, ContextType>;
   organizationName?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  payer?: Resolver<Maybe<GQLResolversTypes['User']>, ParentType, ContextType>;
   thresholdMin?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   thresholdTarget?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   thresholdType?: Resolver<Maybe<GQLResolversTypes['ThresholdType']>, ParentType, ContextType>;
@@ -431,6 +439,7 @@ export type GQLUserResolvers<ContextType = any, ParentType extends GQLResolversP
   id?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
   memberOf?: Resolver<Array<GQLResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   name?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  telegram?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

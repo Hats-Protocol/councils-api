@@ -37,11 +37,13 @@ model User {
   address         String
   email           String
   name            String?
+  telegram        String?
   
   memberOf        CouncilCreationForm[] @relation("Members")
   adminOf         CouncilCreationForm[] @relation("Admins")
   agreementAdminOf CouncilCreationForm[] @relation("AgreementAdmins")
   complianceAdminOf CouncilCreationForm[] @relation("ComplianceAdmins")
+  payerOf         CouncilCreationForm[] @relation("Payer")
 }
 
 model CouncilCreationForm {
@@ -49,6 +51,8 @@ model CouncilCreationForm {
   council               Council?  @relation(fields: [councilId], references: [id])
   councilId             String?  @unique
   creator               String?
+  payer                User?    @relation("Payer", fields: [payerId], references: [id])
+  payerId              String?
   organizationName      String?
   councilName           String?
   chain                 Int?

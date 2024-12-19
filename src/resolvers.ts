@@ -100,12 +100,13 @@ export const resolvers: GQLResolvers = {
   },
 
   Mutation: {
-    createUser: async (__, { address, email, name }) => {
+    createUser: async (__, { address, email, name, telegram }) => {
       return prisma.user.create({
         data: {
           address,
           email,
           name,
+          telegram,
         },
       });
     },
@@ -132,6 +133,7 @@ export const resolvers: GQLResolvers = {
         memberRequirements,
         createComplianceAdminRole,
         createAgreementAdminRole,
+        payer,
       }
     ) => {
       // Check for duplicates within each role
@@ -179,6 +181,11 @@ export const resolvers: GQLResolvers = {
                 connect: complianceAdmins.map((user) => ({ id: user.id })),
               }
             : undefined,
+          payer: payer
+            ? {
+                connect: { id: payer.id },
+              }
+            : undefined,
           membersSet: members !== undefined,
           adminsSet: admins !== undefined,
           agreementAdminsSet: agreementAdmins !== undefined,
@@ -189,6 +196,7 @@ export const resolvers: GQLResolvers = {
           admins: true,
           agreementAdmins: true,
           complianceAdmins: true,
+          payer: true,
         },
       });
 
@@ -222,6 +230,7 @@ export const resolvers: GQLResolvers = {
         memberRequirements,
         createComplianceAdminRole,
         createAgreementAdminRole,
+        payer,
       }
     ) => {
       // Check for duplicates within each role
@@ -270,6 +279,11 @@ export const resolvers: GQLResolvers = {
                 set: complianceAdmins.map((user) => ({ id: user.id })),
               }
             : undefined,
+          payer: payer
+            ? {
+                connect: { id: payer.id },
+              }
+            : undefined,
           membersSet: members !== undefined ? true : undefined,
           adminsSet: admins !== undefined ? true : undefined,
           agreementAdminsSet: agreementAdmins !== undefined ? true : undefined,
@@ -281,6 +295,7 @@ export const resolvers: GQLResolvers = {
           admins: true,
           agreementAdmins: true,
           complianceAdmins: true,
+          payer: true,
         },
       });
 
@@ -291,13 +306,14 @@ export const resolvers: GQLResolvers = {
       };
     },
 
-    updateUser: async (__, { id, address, email, name }) => {
+    updateUser: async (__, { id, address, email, name, telegram }) => {
       return prisma.user.update({
         where: { id },
         data: {
           address: address ?? undefined,
           email: email ?? undefined,
           name: name ?? undefined,
+          telegram: telegram ?? undefined,
         },
       });
     },
@@ -421,6 +437,15 @@ export const resolvers: GQLResolvers = {
         holdTokens: parent.holdTokens,
         passCompliance: parent.passCompliance,
       };
+    },
+
+    payer: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
+        where: { id: parent.id },
+        include: { payer: true },
+      });
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+      return form.payer;
     },
   },
 };
