@@ -1,35 +1,39 @@
-import { MemberSelectionType, ThresholdType } from "./generated/graphql";
+import { GQLMemberSelectionType, GQLThresholdType } from "./generated/graphql";
 
-export function toMemberSelectionType(
-  value: string | null
-): MemberSelectionType | null {
-  switch (value) {
+export const toMemberSelectionType = (
+  type: string | null | undefined
+): GQLMemberSelectionType | null => {
+  switch (type) {
     case "ALLOWLIST":
-      return MemberSelectionType.Allowlist;
+      return GQLMemberSelectionType.Allowlist;
     case "ELECTION":
-      return MemberSelectionType.Election;
+      return GQLMemberSelectionType.Election;
     default:
       return null;
   }
-}
+};
 
-export function toThresholdType(value: string | null): ThresholdType | null {
-  switch (value) {
+export const toThresholdType = (
+  type: string | null | undefined
+): GQLThresholdType | null => {
+  switch (type) {
     case "ABSOLUTE":
-      return ThresholdType.Absolute;
+      return GQLThresholdType.Absolute;
     case "RELATIVE":
-      return ThresholdType.Relative;
+      return GQLThresholdType.Relative;
     default:
       return null;
   }
-}
+};
 
 export function fromMemberSelectionType(
-  value: MemberSelectionType | null
+  value: GQLMemberSelectionType | null
 ): string | null {
   return value ? value.toString() : null;
 }
 
-export function fromThresholdType(value: ThresholdType | null): string | null {
+export function fromThresholdType(
+  value: GQLThresholdType | null
+): string | null {
   return value ? value.toString() : null;
 }

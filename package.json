@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "start": "prisma generate &&ts-node src/index.ts",
+    "start": "prisma generate && ts-node src/index.ts",
     "dev": "nodemon --exec ts-node src/index.ts",
-    "start:local-db": "docker-compose up -d",
-    "stop:local-db": "docker-compose down -v",
+    "db:start": "docker-compose up -d",
+    "db:stop": "docker-compose down -v",
+    "db:reset": "docker-compose down -v && docker volume rm my-db && docker-compose up -d && npx prisma migrate reset",
     "lint": "eslint 'src/**/*.{ts,tsx}'",
     "migrate": "prisma migrate dev"
   },
