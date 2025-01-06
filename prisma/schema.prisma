@@ -69,6 +69,8 @@ model CouncilCreationForm {
   passCompliance    Boolean @default(false)
   createComplianceAdminRole Boolean?
   createAgreementAdminRole Boolean?
+  tokenAmount             Int?
+  tokenAddress           String?
 
   // Flags to track if relations were set
   membersSet            Boolean @default(false)

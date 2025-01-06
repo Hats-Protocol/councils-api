@@ -54,6 +54,8 @@ export type GQLCouncilCreationForm = {
   thresholdMin?: Maybe<Scalars['Int']['output']>;
   thresholdTarget?: Maybe<Scalars['Int']['output']>;
   thresholdType?: Maybe<GQLThresholdType>;
+  tokenAddress?: Maybe<Scalars['String']['output']>;
+  tokenAmount?: Maybe<Scalars['Int']['output']>;
 };
 
 export type GQLMemberRequirements = {
@@ -119,6 +121,8 @@ export type GQLMutationCreateCouncilCreationFormArgs = {
   thresholdMin?: InputMaybe<Scalars['Int']['input']>;
   thresholdTarget?: InputMaybe<Scalars['Int']['input']>;
   thresholdType?: InputMaybe<GQLThresholdType>;
+  tokenAddress?: InputMaybe<Scalars['String']['input']>;
+  tokenAmount?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -168,6 +172,8 @@ export type GQLMutationUpdateCouncilCreationFormArgs = {
   thresholdMin?: InputMaybe<Scalars['Int']['input']>;
   thresholdTarget?: InputMaybe<Scalars['Int']['input']>;
   thresholdType?: InputMaybe<GQLThresholdType>;
+  tokenAddress?: InputMaybe<Scalars['String']['input']>;
+  tokenAmount?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -391,6 +397,8 @@ export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extend
   thresholdMin?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   thresholdTarget?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   thresholdType?: Resolver<Maybe<GQLResolversTypes['ThresholdType']>, ParentType, ContextType>;
+  tokenAddress?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  tokenAmount?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
