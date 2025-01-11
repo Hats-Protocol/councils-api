@@ -1,8 +1,76 @@
 import { CouncilCreationForm, PrismaClient } from "@prisma/client";
 import { GQLQueryCouncilsArgs, GQLResolvers } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
+import { GraphQLError } from "graphql";
 
 const prisma = new PrismaClient();
+
+// Custom error classes
+class AuthenticationError extends GraphQLError {
+  constructor(message: string) {
+    super(message, {
+      extensions: {
+        code: "UNAUTHENTICATED",
+        http: { status: 401 },
+      },
+    });
+  }
+}
+
+class AuthorizationError extends GraphQLError {
+  constructor(message: string) {
+    super(message, {
+      extensions: {
+        code: "FORBIDDEN",
+        http: { status: 403 },
+      },
+    });
+  }
+}
+
+// Helper function to check if user is authenticated
+const checkAuthenticated = (userWallet: string | null | undefined) => {
+  if (!userWallet) {
+    throw new AuthenticationError(
+      "You must be authenticated to perform this action"
+    );
+  }
+};
+
+// Helper function to check if user can update council creation form
+const checkCanUpdateForm = async (
+  formId: string,
+  userWallet: string | null | undefined
+) => {
+  checkAuthenticated(userWallet);
+
+  const form = await prisma.councilCreationForm.findUnique({
+    where: { id: formId },
+    include: {
+      admins: true,
+    },
+  });
+
+  if (!form) {
+    throw new GraphQLError(`Form with ID ${formId} not found`, {
+      extensions: {
+        code: "NOT_FOUND",
+        http: { status: 404 },
+      },
+    });
+  }
+
+  if (
+    form.creator?.toLowerCase() !== userWallet?.toLowerCase() &&
+    !form.admins.some(
+      (admin) => admin.address?.toLowerCase() === userWallet?.toLowerCase()
+    )
+  ) {
+    throw new AuthorizationError(
+      "You must be the creator or an admin to update this form"
+    );
+  }
+};
 
 // Helper function to check for duplicate addresses within a role
 const checkDuplicateAddressesInRole = (
@@ -125,13 +193,15 @@ export const resolvers: GQLResolvers = {
   },
 
   Mutation: {
-    createUser: async (__, { address, email, name, telegram }) => {
+    createUser: async (__, { address, email, name, telegram }, context) => {
+      checkAuthenticated(context.user);
       return prisma.user.create({
         data: { address, email, name, telegram },
       });
     },
 
-    createOrganization: async (__, { name }) => {
+    createOrganization: async (__, { name }, context) => {
+      checkAuthenticated(context.user);
       return prisma.organization.create({
         data: { name },
       });
@@ -140,7 +210,9 @@ export const resolvers: GQLResolvers = {
     createCouncil: async (
       __,
       { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
+      context
     ) => {
+      checkAuthenticated(context.user);
       return prisma.council.create({
         data: { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
       });
@@ -172,7 +244,9 @@ export const resolvers: GQLResolvers = {
         tokenAmount,
         tokenAddress,
       },
+      context
     ) => {
+      checkAuthenticated(context.user);
       // Check for duplicates within each role
       checkDuplicateAddressesInRole(members, "members");
       checkDuplicateAddressesInRole(admins, "admins");
@@ -256,7 +330,9 @@ export const resolvers: GQLResolvers = {
         tokenAmount,
         tokenAddress,
       },
+      context
     ) => {
+      await checkCanUpdateForm(id, context.user);
       // Check for duplicates within each role
       checkDuplicateAddressesInRole(members, "members");
       checkDuplicateAddressesInRole(admins, "admins");
@@ -313,7 +389,8 @@ export const resolvers: GQLResolvers = {
       };
     },
 
-    createNotification: async (__, { councilId, notificationId, email, userId, variables }) => {
+    createNotification: async (__, { councilId, notificationId, email, userId, variables }, context) => {
+      checkAuthenticated(context.user);
       const result = await prisma.notification.create({
         data: {
           councilId,
@@ -336,7 +413,8 @@ export const resolvers: GQLResolvers = {
       };
     },
 
-    createNotifications: async (__, { notifications }) => {
+    createNotifications: async (__, { notifications }, context) => {
+      checkAuthenticated(context.user);
       const result = await prisma.notification.createManyAndReturn({
         data: notifications,
         include: { user: true },
@@ -368,7 +446,8 @@ export const resolvers: GQLResolvers = {
       };
     },
 
-    updateUser: async (__, { id, address, email, name, telegram }) => {
+    updateUser: async (__, { id, address, email, name, telegram }, context) => {
+      checkAuthenticated(context.user);
       return prisma.user.update({
         where: { id },
         data: {
@@ -380,10 +459,38 @@ export const resolvers: GQLResolvers = {
       });
     },
 
-    updateCouncil: async (__, { id, deployed, membersSelectionModule, membersCriteriaModule, organizationId }) => {
+    updateOrganization: async (__, { id, name }, context) => {
+      checkAuthenticated(context.user);
+      return prisma.organization.update({
+        where: { id },
+        data: { name },
+      });
+    },
+
+    updateCouncil: async (
+      __,
+      {
+        id,
+        deployed,
+        chain,
+        treeId,
+        hsg,
+        membersSelectionModule,
+        membersCriteriaModule,
+      },
+      context
+    ) => {
+      checkAuthenticated(context.user);
       return prisma.council.update({
         where: { id },
-        data: { deployed, membersSelectionModule, membersCriteriaModule, organizationId: organizationId ?? undefined },
+        data: {
+          deployed,
+          chain,
+          treeId,
+          hsg,
+          membersSelectionModule,
+          membersCriteriaModule,
+        },
       });
     },
   },

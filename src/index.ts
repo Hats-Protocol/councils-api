@@ -3,7 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { resolvers } from "./resolvers";
 import { createYoga, createSchema } from "graphql-yoga";
-import { getAuthenticatedUserId } from "./authMiddleware";
+import { getAuthenticatedUserWallet } from "./authMiddleware";
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -18,9 +18,11 @@ const yoga = createYoga({
   }),
   context: async ({ request }) => {
     const token = request.headers.get("authorization");
-    console.log("token", token);
+    // console.log("token", token);
     if (token) {
-      return { user: await getAuthenticatedUserId(token) };
+      const userWallet = await getAuthenticatedUserWallet(token);
+      //console.log("userWallet", userWallet);
+      return { user: userWallet };
     }
   },
 });
