@@ -83,9 +83,15 @@ type Mutation {
   ): User!
 }
 
+input CouncilWhereInput {
+  hsg: String
+  safe: String
+  chain: Int
+}
+
 type Query {
   organizations: [Organization!]!
-  councils: [Council!]!
+  councils(where: CouncilWhereInput): [Council!]!
   organization(id: ID!): Organization!
   council(id: ID!): Council!
   councilCreationForms: [CouncilCreationForm!]!

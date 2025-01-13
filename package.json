@@ -9,7 +9,8 @@
     "db:stop": "docker compose down -v",
     "db:reset": "docker compose down -v && docker volume rm my-db && docker compose up -d && npx prisma migrate reset",
     "lint": "eslint 'src/**/*.{ts,tsx}'",
-    "migrate": "prisma migrate dev"
+    "migrate": "prisma migrate dev",
+    "generate": "prisma generate"
   },
   "keywords": [],
   "author": "Ido",

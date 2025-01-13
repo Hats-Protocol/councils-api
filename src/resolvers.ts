@@ -38,8 +38,10 @@ export const resolvers: GQLResolvers = {
       return prisma.organization.findMany();
     },
 
-    councils: async () => {
-      return prisma.council.findMany();
+    councils: async (_parent: any, args: { where?: { hsg?: string, safe?: string, chain?: number } }) => {
+      return prisma.council.findMany({
+        where: args.where || {}
+      });
     },
 
     organization: async (__, { id }) => {
@@ -167,28 +169,28 @@ export const resolvers: GQLResolvers = {
           tokenAddress,
           members: members
             ? {
-                connect: members.map((user) => ({ id: user.id })),
-              }
+              connect: members.map((user) => ({ id: user.id })),
+            }
             : undefined,
           admins: admins
             ? {
-                connect: admins.map((user) => ({ id: user.id })),
-              }
+              connect: admins.map((user) => ({ id: user.id })),
+            }
             : undefined,
           agreementAdmins: agreementAdmins
             ? {
-                connect: agreementAdmins.map((user) => ({ id: user.id })),
-              }
+              connect: agreementAdmins.map((user) => ({ id: user.id })),
+            }
             : undefined,
           complianceAdmins: complianceAdmins
             ? {
-                connect: complianceAdmins.map((user) => ({ id: user.id })),
-              }
+              connect: complianceAdmins.map((user) => ({ id: user.id })),
+            }
             : undefined,
           payer: payer
             ? {
-                connect: { id: payer.id },
-              }
+              connect: { id: payer.id },
+            }
             : undefined,
           membersSet: members !== undefined,
           adminsSet: admins !== undefined,
@@ -269,28 +271,28 @@ export const resolvers: GQLResolvers = {
           tokenAddress: tokenAddress ?? undefined,
           members: members
             ? {
-                set: members.map((user) => ({ id: user.id })),
-              }
+              set: members.map((user) => ({ id: user.id })),
+            }
             : undefined,
           admins: admins
             ? {
-                set: admins.map((user) => ({ id: user.id })),
-              }
+              set: admins.map((user) => ({ id: user.id })),
+            }
             : undefined,
           agreementAdmins: agreementAdmins
             ? {
-                set: agreementAdmins.map((user) => ({ id: user.id })),
-              }
+              set: agreementAdmins.map((user) => ({ id: user.id })),
+            }
             : undefined,
           complianceAdmins: complianceAdmins
             ? {
-                set: complianceAdmins.map((user) => ({ id: user.id })),
-              }
+              set: complianceAdmins.map((user) => ({ id: user.id })),
+            }
             : undefined,
           payer: payer
             ? {
-                connect: { id: payer.id },
-              }
+              connect: { id: payer.id },
+            }
             : undefined,
           membersSet: members !== undefined ? true : undefined,
           adminsSet: admins !== undefined ? true : undefined,
