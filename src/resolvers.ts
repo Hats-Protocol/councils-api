@@ -34,7 +34,7 @@ export const resolvers: GQLResolvers = {
       return prisma.organization.findMany();
     },
 
-    councils: async (_parent: any, args: Partial<GQLQueryCouncilsArgs>) => {
+    councils: async (__, args: Partial<GQLQueryCouncilsArgs>) => {
       return prisma.council.findMany({
         where: args.where || {},
       });
@@ -59,6 +59,7 @@ export const resolvers: GQLResolvers = {
           admins: true,
           agreementAdmins: true,
           complianceAdmins: true,
+          payer: true,
         },
       });
       return forms.map((form) => ({
@@ -100,12 +101,7 @@ export const resolvers: GQLResolvers = {
   Mutation: {
     createUser: async (__, { address, email, name, telegram }) => {
       return prisma.user.create({
-        data: {
-          address,
-          email,
-          name,
-          telegram,
-        },
+        data: { address, email, name, telegram },
       });
     },
 
@@ -117,10 +113,10 @@ export const resolvers: GQLResolvers = {
 
     createCouncil: async (
       __,
-      { deployed, organizationId, hsg, chain, membersSelectionModule, membersCriteriaModule },
+      { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
     ) => {
       return prisma.council.create({
-        data: { deployed, organizationId, hsg, chain, membersSelectionModule, membersCriteriaModule },
+        data: { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
       });
     },
 
@@ -268,7 +264,8 @@ export const resolvers: GQLResolvers = {
           admins: admins ? { set: admins.map((user) => ({ id: user.id })) } : undefined,
           agreementAdmins: agreementAdmins ? { set: agreementAdmins.map((user) => ({ id: user.id })) } : undefined,
           complianceAdmins: complianceAdmins ? { set: complianceAdmins.map((user) => ({ id: user.id })) } : undefined,
-          // payer: payer ? { connect: { id: payer.id } } : undefined, // TODO fix payer
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          payer: (payer ? { connect: { id: payer.id } } : undefined) as any,
           membersSet: members !== undefined ? true : undefined,
           adminsSet: admins !== undefined ? true : undefined,
           agreementAdminsSet: agreementAdmins !== undefined ? true : undefined,
@@ -301,16 +298,12 @@ export const resolvers: GQLResolvers = {
         },
       });
     },
-
-    // ... keep existing council mutations ...
   },
 
   // Type resolvers
   Organization: {
     councils: (parent) => {
-      return prisma.council.findMany({
-        where: { organizationId: parent.id },
-      });
+      return prisma.council.findMany({ where: { organizationId: parent.id } });
     },
   },
 
@@ -321,12 +314,11 @@ export const resolvers: GQLResolvers = {
         include: { organization: true },
       });
       if (!council) throw new Error(`Council with ID ${parent.id} not found`);
+
       return council.organization;
     },
     creationForm: (parent) => {
-      return prisma.councilCreationForm.findUnique({
-        where: { councilId: parent.id },
-      });
+      return prisma.councilCreationForm.findUnique({ where: { councilId: parent.id } });
     },
   },
 
@@ -351,20 +343,12 @@ export const resolvers: GQLResolvers = {
     },
     agreementAdminOf: (parent) => {
       return prisma.councilCreationForm.findMany({
-        where: {
-          agreementAdmins: {
-            some: { address: parent.address },
-          },
-        },
+        where: { agreementAdmins: { some: { address: parent.address } } },
       });
     },
     complianceAdminOf: (parent) => {
       return prisma.councilCreationForm.findMany({
-        where: {
-          complianceAdmins: {
-            some: { address: parent.address },
-          },
-        },
+        where: { complianceAdmins: { some: { address: parent.address } } },
       });
     },
   },
@@ -376,6 +360,7 @@ export const resolvers: GQLResolvers = {
         include: { council: true },
       });
       if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+
       return form.council;
     },
 
@@ -385,6 +370,7 @@ export const resolvers: GQLResolvers = {
         include: { members: true },
       });
       if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+
       return form.membersSet ? form.members : null;
     },
 
@@ -394,6 +380,7 @@ export const resolvers: GQLResolvers = {
         include: { admins: true },
       });
       if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+
       return form.adminsSet ? form.admins : null;
     },
 

@@ -259,6 +259,7 @@ export type GQLUser = {
   id: Scalars['ID']['output'];
   memberOf: Array<GQLCouncilCreationForm>;
   name?: Maybe<Scalars['String']['output']>;
+  payerOf: Array<GQLCouncilCreationForm>;
   telegram?: Maybe<Scalars['String']['output']>;
 };
 
@@ -464,6 +465,7 @@ export type GQLUserResolvers<ContextType = any, ParentType extends GQLResolversP
   id?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
   memberOf?: Resolver<Array<GQLResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   name?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  payerOf?: Resolver<Array<GQLResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   telegram?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };

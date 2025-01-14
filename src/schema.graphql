@@ -19,12 +19,7 @@ type Mutation {
     membersSelectionModule: String
     membersCriteriaModule: String
   ): Council!
-  createUser(
-    address: String!
-    email: String!
-    name: String
-    telegram: String
-  ): User!
+  createUser(address: String!, email: String!, name: String, telegram: String): User!
   createCouncilCreationForm(
     creator: String
     organizationName: String
@@ -76,13 +71,7 @@ type Mutation {
     tokenAmount: Int
     tokenAddress: String
   ): CouncilCreationForm!
-  updateUser(
-    id: ID!
-    address: String
-    email: String
-    name: String
-    telegram: String
-  ): User!
+  updateUser(id: ID!, address: String, email: String, name: String, telegram: String): User!
 }
 
 input CouncilWhereInput {
@@ -130,6 +119,7 @@ type User {
   adminOf: [CouncilCreationForm!]!
   agreementAdminOf: [CouncilCreationForm!]!
   complianceAdminOf: [CouncilCreationForm!]!
+  payerOf: [CouncilCreationForm!]!
 }
 
 input UserInput {
