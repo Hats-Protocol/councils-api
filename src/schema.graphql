@@ -30,6 +30,7 @@ type Mutation {
     organizationName: String
     councilName: String
     chain: Int
+    councilId: ID
     councilDescription: String
     membersSelectionType: MemberSelectionType
     thresholdType: ThresholdType
@@ -54,6 +55,7 @@ type Mutation {
     creator: String
     organizationName: String
     councilName: String
+    councilId: ID
     chain: Int
     councilDescription: String
     membersSelectionType: MemberSelectionType
@@ -141,6 +143,7 @@ input UserInput {
 type CouncilCreationForm {
   id: ID!
   council: Council
+  councilId: ID
   creator: String
   payer: User
   organizationName: String

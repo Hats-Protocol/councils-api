@@ -1,15 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import { PrivyClient } from "@privy-io/server-auth";
 
-export const authenticateJWT = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  const privyClient = new PrivyClient(
-    process.env.PRIVY_APP_ID as string,
-    process.env.PRIVY_APP_SECRET as string
-  );
+export const authenticateJWT = async (req: Request, res: Response, next: NextFunction) => {
+  const privyClient = new PrivyClient(process.env.PRIVY_APP_ID as string, process.env.PRIVY_APP_SECRET as string);
 
   try {
     const authHeader = req.headers.authorization;
@@ -28,10 +21,7 @@ export const authenticateJWT = async (
 
 export const getAuthenticatedUserId = async (token: string) => {
   try {
-    const privyClient = new PrivyClient(
-      process.env.PRIVY_APP_ID as string,
-      process.env.PRIVY_APP_SECRET as string
-    );
+    const privyClient = new PrivyClient(process.env.PRIVY_APP_ID as string, process.env.PRIVY_APP_SECRET as string);
 
     const verifiedClaims = await privyClient.verifyAuthToken(token);
     return verifiedClaims.userId;

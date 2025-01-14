@@ -1,8 +1,6 @@
 import { GQLMemberSelectionType, GQLThresholdType } from "./generated/graphql";
 
-export const toMemberSelectionType = (
-  type: string | null | undefined
-): GQLMemberSelectionType | null => {
+export const toMemberSelectionType = (type: string | null | undefined): GQLMemberSelectionType | null => {
   switch (type) {
     case "ALLOWLIST":
       return GQLMemberSelectionType.Allowlist;
@@ -13,9 +11,7 @@ export const toMemberSelectionType = (
   }
 };
 
-export const toThresholdType = (
-  type: string | null | undefined
-): GQLThresholdType | null => {
+export const toThresholdType = (type: string | null | undefined): GQLThresholdType | null => {
   switch (type) {
     case "ABSOLUTE":
       return GQLThresholdType.Absolute;
@@ -26,14 +22,10 @@ export const toThresholdType = (
   }
 };
 
-export function fromMemberSelectionType(
-  value: GQLMemberSelectionType | null
-): string | null {
+export function fromMemberSelectionType(value: GQLMemberSelectionType | null): string | null {
   return value ? value.toString() : null;
 }
 
-export function fromThresholdType(
-  value: GQLThresholdType | null
-): string | null {
+export function fromThresholdType(value: GQLThresholdType | null): string | null {
   return value ? value.toString() : null;
 }

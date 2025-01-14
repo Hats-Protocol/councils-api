@@ -1,34 +1,30 @@
 import { PrismaClient } from "@prisma/client";
-import { GQLResolvers } from "./generated/graphql";
+import { GQLQueryCouncilsArgs, GQLResolvers } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
 
 const prisma = new PrismaClient();
 
 // Helper function to check for duplicate addresses within a role
 const checkDuplicateAddressesInRole = (
-  users:
-    | { id: string; address: string; email: string; name?: string | null }[]
-    | undefined
-    | null,
-  roleName: string
+  users: { id: string; address: string; email: string; name?: string | null }[] | undefined | null,
+  roleName: string,
 ) => {
   if (!users) return;
 
-  const addressCounts = users.reduce((acc, user) => {
-    acc[user.address] = (acc[user.address] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
+  const addressCounts = users.reduce(
+    (acc, user) => {
+      acc[user.address] = (acc[user.address] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
 
   const duplicateAddresses = Object.entries(addressCounts)
     .filter(([, count]) => count > 1)
     .map(([address]) => address);
 
   if (duplicateAddresses.length > 0) {
-    throw new Error(
-      `Duplicate addresses found in ${roleName} role: ${duplicateAddresses.join(
-        ", "
-      )}`
-    );
+    throw new Error(`Duplicate addresses found in ${roleName} role: ${duplicateAddresses.join(", ")}`);
   }
 };
 
@@ -38,9 +34,9 @@ export const resolvers: GQLResolvers = {
       return prisma.organization.findMany();
     },
 
-    councils: async (_parent: any, args: { where?: { hsg?: string, safe?: string, chain?: number } }) => {
+    councils: async (_parent: any, args: Partial<GQLQueryCouncilsArgs>) => {
       return prisma.council.findMany({
-        where: args.where || {}
+        where: args.where || {},
       });
     },
 
@@ -113,6 +109,21 @@ export const resolvers: GQLResolvers = {
       });
     },
 
+    createOrganization: async (__, { name }) => {
+      return prisma.organization.create({
+        data: { name },
+      });
+    },
+
+    createCouncil: async (
+      __,
+      { deployed, organizationId, hsg, chain, membersSelectionModule, membersCriteriaModule },
+    ) => {
+      return prisma.council.create({
+        data: { deployed, organizationId, hsg, chain, membersSelectionModule, membersCriteriaModule },
+      });
+    },
+
     createCouncilCreationForm: async (
       __,
       {
@@ -138,7 +149,7 @@ export const resolvers: GQLResolvers = {
         payer,
         tokenAmount,
         tokenAddress,
-      }
+      },
     ) => {
       // Check for duplicates within each role
       checkDuplicateAddressesInRole(members, "members");
@@ -167,31 +178,13 @@ export const resolvers: GQLResolvers = {
           createAgreementAdminRole,
           tokenAmount,
           tokenAddress,
-          members: members
-            ? {
-              connect: members.map((user) => ({ id: user.id })),
-            }
-            : undefined,
-          admins: admins
-            ? {
-              connect: admins.map((user) => ({ id: user.id })),
-            }
-            : undefined,
-          agreementAdmins: agreementAdmins
-            ? {
-              connect: agreementAdmins.map((user) => ({ id: user.id })),
-            }
-            : undefined,
+          members: members ? { connect: members.map((user) => ({ id: user.id })) } : undefined,
+          admins: admins ? { connect: admins.map((user) => ({ id: user.id })) } : undefined,
+          agreementAdmins: agreementAdmins ? { connect: agreementAdmins.map((user) => ({ id: user.id })) } : undefined,
           complianceAdmins: complianceAdmins
-            ? {
-              connect: complianceAdmins.map((user) => ({ id: user.id })),
-            }
+            ? { connect: complianceAdmins.map((user) => ({ id: user.id })) }
             : undefined,
-          payer: payer
-            ? {
-              connect: { id: payer.id },
-            }
-            : undefined,
+          payer: payer ? { connect: { id: payer.id } } : undefined,
           membersSet: members !== undefined,
           adminsSet: admins !== undefined,
           agreementAdminsSet: agreementAdmins !== undefined,
@@ -220,6 +213,7 @@ export const resolvers: GQLResolvers = {
         creator,
         organizationName,
         councilName,
+        councilId,
         chain,
         councilDescription,
         membersSelectionType,
@@ -239,7 +233,7 @@ export const resolvers: GQLResolvers = {
         payer,
         tokenAmount,
         tokenAddress,
-      }
+      },
     ) => {
       // Check for duplicates within each role
       checkDuplicateAddressesInRole(members, "members");
@@ -252,6 +246,7 @@ export const resolvers: GQLResolvers = {
         data: {
           creator,
           organizationName,
+          councilId: councilId ?? undefined,
           councilName,
           chain,
           councilDescription,
@@ -269,36 +264,15 @@ export const resolvers: GQLResolvers = {
           createAgreementAdminRole: createAgreementAdminRole ?? undefined,
           tokenAmount: tokenAmount ?? undefined,
           tokenAddress: tokenAddress ?? undefined,
-          members: members
-            ? {
-              set: members.map((user) => ({ id: user.id })),
-            }
-            : undefined,
-          admins: admins
-            ? {
-              set: admins.map((user) => ({ id: user.id })),
-            }
-            : undefined,
-          agreementAdmins: agreementAdmins
-            ? {
-              set: agreementAdmins.map((user) => ({ id: user.id })),
-            }
-            : undefined,
-          complianceAdmins: complianceAdmins
-            ? {
-              set: complianceAdmins.map((user) => ({ id: user.id })),
-            }
-            : undefined,
-          payer: payer
-            ? {
-              connect: { id: payer.id },
-            }
-            : undefined,
+          members: members ? { set: members.map((user) => ({ id: user.id })) } : undefined,
+          admins: admins ? { set: admins.map((user) => ({ id: user.id })) } : undefined,
+          agreementAdmins: agreementAdmins ? { set: agreementAdmins.map((user) => ({ id: user.id })) } : undefined,
+          complianceAdmins: complianceAdmins ? { set: complianceAdmins.map((user) => ({ id: user.id })) } : undefined,
+          // payer: payer ? { connect: { id: payer.id } } : undefined, // TODO fix payer
           membersSet: members !== undefined ? true : undefined,
           adminsSet: admins !== undefined ? true : undefined,
           agreementAdminsSet: agreementAdmins !== undefined ? true : undefined,
-          complianceAdminsSet:
-            complianceAdmins !== undefined ? true : undefined,
+          complianceAdminsSet: complianceAdmins !== undefined ? true : undefined,
         },
         include: {
           members: true,
@@ -328,7 +302,7 @@ export const resolvers: GQLResolvers = {
       });
     },
 
-    // ... keep existing organization and council mutations ...
+    // ... keep existing council mutations ...
   },
 
   // Type resolvers
