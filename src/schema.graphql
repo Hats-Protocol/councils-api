@@ -19,17 +19,13 @@ type Mutation {
     membersSelectionModule: String
     membersCriteriaModule: String
   ): Council!
-  createUser(
-    address: String!
-    email: String!
-    name: String
-    telegram: String
-  ): User!
+  createUser(address: String!, email: String!, name: String, telegram: String): User!
   createCouncilCreationForm(
     creator: String
     organizationName: String
     councilName: String
     chain: Int
+    councilId: ID
     councilDescription: String
     membersSelectionType: MemberSelectionType
     thresholdType: ThresholdType
@@ -54,6 +50,7 @@ type Mutation {
     creator: String
     organizationName: String
     councilName: String
+    councilId: ID
     chain: Int
     councilDescription: String
     membersSelectionType: MemberSelectionType
@@ -74,18 +71,18 @@ type Mutation {
     tokenAmount: Int
     tokenAddress: String
   ): CouncilCreationForm!
-  updateUser(
-    id: ID!
-    address: String
-    email: String
-    name: String
-    telegram: String
-  ): User!
+  updateUser(id: ID!, address: String, email: String, name: String, telegram: String): User!
+}
+
+input CouncilWhereInput {
+  hsg: String
+  safe: String
+  chain: Int
 }
 
 type Query {
   organizations: [Organization!]!
-  councils: [Council!]!
+  councils(where: CouncilWhereInput): [Council!]!
   organization(id: ID!): Organization!
   council(id: ID!): Council!
   councilCreationForms: [CouncilCreationForm!]!
@@ -122,6 +119,7 @@ type User {
   adminOf: [CouncilCreationForm!]!
   agreementAdminOf: [CouncilCreationForm!]!
   complianceAdminOf: [CouncilCreationForm!]!
+  payerOf: [CouncilCreationForm!]!
 }
 
 input UserInput {
@@ -135,6 +133,7 @@ input UserInput {
 type CouncilCreationForm {
   id: ID!
   council: Council
+  councilId: ID
   creator: String
   payer: User
   organizationName: String
