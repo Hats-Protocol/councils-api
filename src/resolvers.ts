@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { CouncilCreationForm, PrismaClient } from "@prisma/client";
 import { GQLQueryCouncilsArgs, GQLResolvers } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
 
@@ -62,7 +62,7 @@ export const resolvers: GQLResolvers = {
           payer: true,
         },
       });
-      return forms.map((form) => ({
+      return forms.map((form: CouncilCreationForm) => ({
         ...form,
         membersSelectionType: toMemberSelectionType(form.membersSelectionType),
         thresholdType: toThresholdType(form.thresholdType),
@@ -296,6 +296,14 @@ export const resolvers: GQLResolvers = {
           name: name ?? undefined,
           telegram: telegram ?? undefined,
         },
+      });
+    },
+
+    // TODO: Add organizationId to the updateCouncil mutation
+    updateCouncil: async (__, { id, deployed, membersSelectionModule, membersCriteriaModule }) => {
+      return prisma.council.update({
+        where: { id },
+        data: { deployed, membersSelectionModule, membersCriteriaModule },
       });
     },
   },
