@@ -1,5 +1,5 @@
 import { CouncilCreationForm, PrismaClient } from "@prisma/client";
-import { GQLQueryCouncilsArgs, GQLResolvers } from "./generated/graphql";
+import { GQLQueryCouncilsArgs, GQLResolvers, GQLNotification } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
 
 const prisma = new PrismaClient();
@@ -94,7 +94,18 @@ export const resolvers: GQLResolvers = {
     user: async (__, { id }) => {
       return prisma.user.findUnique({
         where: { id },
+        include: {
+          // notifications: true,
+        },
       });
+    },
+
+    notifications: async () => {
+      return prisma.notification.findMany() as unknown as Promise<GQLNotification[]>; // TODO hack
+    },
+
+    notification: async (__, { id }) => {
+      return prisma.notification.findUnique({ where: { id } }) as unknown as Promise<GQLNotification>; // TODO hack
     },
   },
 
@@ -236,6 +247,7 @@ export const resolvers: GQLResolvers = {
       checkDuplicateAddressesInRole(admins, "admins");
       checkDuplicateAddressesInRole(agreementAdmins, "agreement admins");
       checkDuplicateAddressesInRole(complianceAdmins, "compliance admins");
+      console.log('tokenAmount', tokenAmount);
 
       const form = await prisma.councilCreationForm.update({
         where: { id },
@@ -285,6 +297,19 @@ export const resolvers: GQLResolvers = {
         membersSelectionType: toMemberSelectionType(form.membersSelectionType),
         thresholdType: toThresholdType(form.thresholdType),
       };
+    },
+
+    createNotification: async (__, { councilId, notificationId, address, userId, sent, sentAt, variables }: any) => {
+      return prisma.notification.create({
+        data: { councilId, notificationId, address, userId, sent, sentAt, variables },
+      }) as unknown as Promise<GQLNotification>; // TODO fix this mask
+    },
+
+    updateNotification: async (__: any, { id, sent, sentAt }: any) => {
+      return prisma.notification.update({
+        where: { id },
+        data: { sent, sentAt },
+      }) as unknown as Promise<GQLNotification>; // TODO fix this mask
     },
 
     updateUser: async (__, { id, address, email, name, telegram }) => {

@@ -42,7 +42,7 @@ type Mutation {
     createComplianceAdminRole: Boolean
     createAgreementAdminRole: Boolean
     payer: UserInput
-    tokenAmount: Int
+    tokenAmount: String
     tokenAddress: String
   ): CouncilCreationForm!
   updateCouncilCreationForm(
@@ -68,10 +68,20 @@ type Mutation {
     createComplianceAdminRole: Boolean
     createAgreementAdminRole: Boolean
     payer: UserInput
-    tokenAmount: Int
+    tokenAmount: String
     tokenAddress: String
   ): CouncilCreationForm!
   updateUser(id: ID!, address: String, email: String, name: String, telegram: String): User!
+  createNotification(
+    councilId: ID!
+    notificationId: String!
+    address: String!
+    userId: String!
+    sent: Boolean!
+    sentAt: String
+    variables: String
+  ): Notification!
+  updateNotification(id: ID!, sent: Boolean!, sentAt: String): Notification!
 }
 
 input CouncilWhereInput {
@@ -89,12 +99,16 @@ type Query {
   councilCreationForm(id: ID!): CouncilCreationForm!
   users: [User!]!
   user(id: ID!): User
+  notifications: [Notification!]!
+  notification(id: ID!): Notification
 }
 
 type Organization {
   id: ID!
   name: String!
   councils: [Council!]!
+  createdAt: String
+  updatedAt: String
 }
 
 type Council {
@@ -120,6 +134,9 @@ type User {
   agreementAdminOf: [CouncilCreationForm!]!
   complianceAdminOf: [CouncilCreationForm!]!
   payerOf: [CouncilCreationForm!]!
+  notifications: [Notification!]
+  createdAt: String
+  updatedAt: String
 }
 
 input UserInput {
@@ -154,8 +171,10 @@ type CouncilCreationForm {
   memberRequirements: MemberRequirements
   createComplianceAdminRole: Boolean
   createAgreementAdminRole: Boolean
-  tokenAmount: Int
+  tokenAmount: String
   tokenAddress: String
+  createdAt: String
+  updatedAt: String
 }
 
 type MemberRequirements {
@@ -168,6 +187,20 @@ input MemberRequirementsInput {
   signAgreement: Boolean!
   holdTokens: Boolean!
   passCompliance: Boolean!
+}
+
+type Notification {
+  id: ID!
+  councilId: ID!
+  notificationId: String!
+  address: String!
+  userId: String!
+  sent: Boolean!
+  sentAt: String
+  variables: String
+  createdAt: String
+  updatedAt: String
+  user: User
 }
 
 enum MemberSelectionType {

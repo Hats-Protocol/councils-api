@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,74 +8,97 @@ datasource db {
 }
 
 model Organization {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  councils    Council[]
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  councils Council[]
 }
 
 model Council {
-  id                      String  @id @default(cuid())
-  deployed                Boolean @default(false)
-  chain                   Int?
-  treeId                  Int?
-  hsg                     String?
-  membersSelectionModule  String?
-  membersCriteriaModule   String?
-  organization            Organization @relation(fields: [organizationId], references: [id])
-  organizationId          String
-  creationForm            CouncilCreationForm?
+  id                     String               @id @default(cuid())
+  deployed               Boolean              @default(false)
+  chain                  Int?
+  treeId                 Int?
+  hsg                    String?
+  membersSelectionModule String?
+  membersCriteriaModule  String?
+  organization           Organization         @relation(fields: [organizationId], references: [id])
+  organizationId         String
+  creationForm           CouncilCreationForm?
 }
 
 model User {
-  id              String   @id @default(cuid())
-  address         String
-  email           String
-  name            String?
-  telegram        String?
-  
-  memberOf        CouncilCreationForm[] @relation("Members")
-  adminOf         CouncilCreationForm[] @relation("Admins")
-  agreementAdminOf CouncilCreationForm[] @relation("AgreementAdmins")
+  id        String   @id @default(cuid())
+  address   String
+  email     String
+  name      String?
+  telegram  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  memberOf          CouncilCreationForm[] @relation("Members")
+  adminOf           CouncilCreationForm[] @relation("Admins")
+  agreementAdminOf  CouncilCreationForm[] @relation("AgreementAdmins")
   complianceAdminOf CouncilCreationForm[] @relation("ComplianceAdmins")
-  payerOf         CouncilCreationForm[] @relation("Payer")
+  payerOf           CouncilCreationForm[] @relation("Payer")
+  notifications     Notification[]        @relation("Notifications")
 }
 
 model CouncilCreationForm {
-  id                    String   @id @default(cuid())
-  council               Council?  @relation(fields: [councilId], references: [id])
-  councilId             String?  @unique
-  creator               String?
-  payer                User?    @relation("Payer", fields: [payerId], references: [id])
-  payerId              String?
-  organizationName      String?
-  councilName           String?
-  chain                 Int?
-  councilDescription    String?
-  membersSelectionType  MemberSelectionType?
-  thresholdType         ThresholdType?
-  maxCouncilMembers     Int?
-  thresholdTarget       Int?
-  thresholdMin          Int?
-  collaborators         String[] @default([])
-  agreement            String?
-  signAgreement     Boolean @default(false)
-  holdTokens        Boolean @default(false)
-  passCompliance    Boolean @default(false)
+  id                        String               @id @default(cuid())
+  council                   Council?             @relation(fields: [councilId], references: [id])
+  councilId                 String?              @unique
+  creator                   String?
+  payer                     User?                @relation("Payer", fields: [payerId], references: [id])
+  payerId                   String?
+  organizationName          String?
+  councilName               String?
+  chain                     Int?
+  councilDescription        String?
+  membersSelectionType      MemberSelectionType?
+  thresholdType             ThresholdType?
+  maxCouncilMembers         Int?
+  thresholdTarget           Int?
+  thresholdMin              Int?
+  collaborators             String[]             @default([])
+  agreement                 String?
+  signAgreement             Boolean              @default(false)
+  holdTokens                Boolean              @default(false)
+  passCompliance            Boolean              @default(false)
   createComplianceAdminRole Boolean?
-  createAgreementAdminRole Boolean?
-  tokenAmount             Int?
-  tokenAddress           String?
+  createAgreementAdminRole  Boolean?
+  tokenAmount               String?
+  tokenAddress              String?
+  createdAt                 DateTime             @default(now())
+  updatedAt                 DateTime             @default(now()) @updatedAt
 
   // Flags to track if relations were set
-  membersSet            Boolean @default(false)
-  adminsSet            Boolean @default(false)
-  agreementAdminsSet   Boolean @default(false)
-  complianceAdminsSet  Boolean @default(false)
-  
-  members              User[] @relation("Members")
-  admins               User[] @relation("Admins")
-  agreementAdmins      User[] @relation("AgreementAdmins")
-  complianceAdmins     User[] @relation("ComplianceAdmins")
+  membersSet          Boolean @default(false)
+  adminsSet           Boolean @default(false)
+  agreementAdminsSet  Boolean @default(false)
+  complianceAdminsSet Boolean @default(false)
+
+  members          User[] @relation("Members")
+  admins           User[] @relation("Admins")
+  agreementAdmins  User[] @relation("AgreementAdmins")
+  complianceAdmins User[] @relation("ComplianceAdmins")
+}
+
+model Notification {
+  id             String    @id @default(cuid())
+  councilId      String
+  notificationId String
+  address        String
+  userId         String
+  sent           Boolean   @default(false)
+  sentAt         DateTime?
+  variables      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+
+  user User @relation("Notifications", fields: [userId], references: [id])
 }
 
 enum MemberSelectionType {
