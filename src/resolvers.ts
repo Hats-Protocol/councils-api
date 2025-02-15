@@ -1,5 +1,5 @@
 import { CouncilCreationForm, PrismaClient } from "@prisma/client";
-import { GQLQueryCouncilsArgs, GQLResolvers, GQLNotification } from "./generated/graphql";
+import { GQLQueryCouncilsArgs, GQLResolvers } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
 
 const prisma = new PrismaClient();
@@ -101,11 +101,26 @@ export const resolvers: GQLResolvers = {
     },
 
     notifications: async () => {
-      return prisma.notification.findMany() as unknown as Promise<GQLNotification[]>; // TODO hack
+      const notifications = await prisma.notification.findMany({ include: { user: true } });
+      return notifications.map((notification) => ({
+        ...notification,
+        email: notification.email!,
+        sentAt: notification.sentAt?.toISOString(),
+        createdAt: notification.createdAt.toISOString(),
+        updatedAt: notification.updatedAt.toISOString(),
+      }));
     },
 
     notification: async (__, { id }) => {
-      return prisma.notification.findUnique({ where: { id } }) as unknown as Promise<GQLNotification>; // TODO hack
+      const notification = await prisma.notification.findUnique({ where: { id }, include: { user: true } });
+      if (!notification) throw new Error(`Notification with ID ${id} not found`);
+      return {
+        ...notification,
+        email: notification.email!,
+        sentAt: notification.sentAt?.toISOString(),
+        createdAt: notification.createdAt.toISOString(),
+        updatedAt: notification.updatedAt.toISOString(),
+      };
     },
   },
 
@@ -247,7 +262,6 @@ export const resolvers: GQLResolvers = {
       checkDuplicateAddressesInRole(admins, "admins");
       checkDuplicateAddressesInRole(agreementAdmins, "agreement admins");
       checkDuplicateAddressesInRole(complianceAdmins, "compliance admins");
-      console.log('tokenAmount', tokenAmount);
 
       const form = await prisma.councilCreationForm.update({
         where: { id },
@@ -299,17 +313,59 @@ export const resolvers: GQLResolvers = {
       };
     },
 
-    createNotification: async (__, { councilId, notificationId, address, userId, sent, sentAt, variables }: any) => {
-      return prisma.notification.create({
-        data: { councilId, notificationId, address, userId, sent, sentAt, variables },
-      }) as unknown as Promise<GQLNotification>; // TODO fix this mask
+    createNotification: async (__, { councilId, notificationId, email, userId, variables }) => {
+      const result = await prisma.notification.create({
+        data: {
+          councilId,
+          notificationId,
+          email,
+          userId,
+          variables,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        include: { user: true },
+      });
+
+      return {
+        ...result,
+        email: result.email!,
+        sentAt: result.sentAt?.toISOString(),
+        createdAt: result.createdAt.toISOString(),
+        updatedAt: result.updatedAt.toISOString(),
+      };
     },
 
-    updateNotification: async (__: any, { id, sent, sentAt }: any) => {
-      return prisma.notification.update({
+    createNotifications: async (__, { notifications }) => {
+      const result = await prisma.notification.createManyAndReturn({
+        data: notifications,
+        include: { user: true },
+      });
+
+      return result.map((notification) => ({
+        ...notification,
+        user: notification.user!,
+        email: notification.email!,
+        sentAt: notification.sentAt?.toISOString(),
+        createdAt: notification.createdAt.toISOString(),
+        updatedAt: notification.updatedAt.toISOString(),
+      }));
+    },
+
+    updateNotification: async (__, { id, sent, sentAt, notSentReason }) => {
+      const result = await prisma.notification.update({
         where: { id },
-        data: { sent, sentAt },
-      }) as unknown as Promise<GQLNotification>; // TODO fix this mask
+        data: { sent, sentAt: sentAt ? new Date(sentAt) : undefined, notSentReason },
+        include: { user: true },
+      });
+
+      return {
+        ...result,
+        email: result.email!,
+        sentAt: result.sentAt?.toISOString(),
+        createdAt: result.createdAt.toISOString(),
+        updatedAt: result.updatedAt.toISOString(),
+      };
     },
 
     updateUser: async (__, { id, address, email, name, telegram }) => {
@@ -324,11 +380,10 @@ export const resolvers: GQLResolvers = {
       });
     },
 
-    // TODO: Add organizationId to the updateCouncil mutation
-    updateCouncil: async (__, { id, deployed, membersSelectionModule, membersCriteriaModule }) => {
+    updateCouncil: async (__, { id, deployed, membersSelectionModule, membersCriteriaModule, organizationId }) => {
       return prisma.council.update({
         where: { id },
-        data: { deployed, membersSelectionModule, membersCriteriaModule },
+        data: { deployed, membersSelectionModule, membersCriteriaModule, organizationId: organizationId ?? undefined },
       });
     },
   },

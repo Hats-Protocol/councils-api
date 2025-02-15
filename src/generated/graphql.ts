@@ -7,6 +7,7 @@ export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: 
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
 export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
 export type RequireFields<T, K extends keyof T> = Omit<T, K> & { [P in K]-?: NonNullable<T[P]> };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
@@ -90,6 +91,7 @@ export type GQLMutation = {
   createCouncil: GQLCouncil;
   createCouncilCreationForm: GQLCouncilCreationForm;
   createNotification: GQLNotification;
+  createNotifications: Array<GQLNotification>;
   createOrganization: GQLOrganization;
   createUser: GQLUser;
   updateCouncil: GQLCouncil;
@@ -139,13 +141,16 @@ export type GQLMutationCreateCouncilCreationFormArgs = {
 
 
 export type GQLMutationCreateNotificationArgs = {
-  address: Scalars['String']['input'];
   councilId: Scalars['ID']['input'];
+  email: Scalars['String']['input'];
   notificationId: Scalars['String']['input'];
-  sent: Scalars['Boolean']['input'];
-  sentAt?: InputMaybe<Scalars['String']['input']>;
   userId: Scalars['String']['input'];
   variables?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type GQLMutationCreateNotificationsArgs = {
+  notifications: Array<GQLNotificationInput>;
 };
 
 
@@ -169,6 +174,7 @@ export type GQLMutationUpdateCouncilArgs = {
   id: Scalars['ID']['input'];
   membersCriteriaModule?: InputMaybe<Scalars['String']['input']>;
   membersSelectionModule?: InputMaybe<Scalars['String']['input']>;
+  organizationId?: InputMaybe<Scalars['ID']['input']>;
   treeId?: InputMaybe<Scalars['Int']['input']>;
 };
 
@@ -203,6 +209,7 @@ export type GQLMutationUpdateCouncilCreationFormArgs = {
 
 export type GQLMutationUpdateNotificationArgs = {
   id: Scalars['ID']['input'];
+  notSentReason?: InputMaybe<Scalars['String']['input']>;
   sent: Scalars['Boolean']['input'];
   sentAt?: InputMaybe<Scalars['String']['input']>;
 };
@@ -224,16 +231,29 @@ export type GQLMutationUpdateUserArgs = {
 
 export type GQLNotification = {
   __typename?: 'Notification';
-  address: Scalars['String']['output'];
   councilId: Scalars['ID']['output'];
   createdAt?: Maybe<Scalars['String']['output']>;
+  email: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  notSentReason?: Maybe<Scalars['String']['output']>;
   notificationId: Scalars['String']['output'];
   sent: Scalars['Boolean']['output'];
   sentAt?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
+  user: GQLUser;
   userId: Scalars['String']['output'];
   variables?: Maybe<Scalars['String']['output']>;
+};
+
+export type GQLNotificationInput = {
+  councilId: Scalars['ID']['input'];
+  email: Scalars['String']['input'];
+  notSentReason?: InputMaybe<Scalars['String']['input']>;
+  notificationId: Scalars['String']['input'];
+  sent: Scalars['Boolean']['input'];
+  sentAt?: InputMaybe<Scalars['String']['input']>;
+  userId: Scalars['String']['input'];
+  variables?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type GQLOrganization = {
@@ -400,7 +420,8 @@ export type GQLResolversTypes = {
   MemberRequirementsInput: GQLMemberRequirementsInput;
   MemberSelectionType: GQLMemberSelectionType;
   Mutation: ResolverTypeWrapper<{}>;
-  Notification: ResolverTypeWrapper<GQLNotification>;
+  Notification: ResolverTypeWrapper<Omit<GQLNotification, 'user'> & { user: GQLResolversTypes['User'] }>;
+  NotificationInput: GQLNotificationInput;
   Organization: ResolverTypeWrapper<PrismaOrganization>;
   Query: ResolverTypeWrapper<{}>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
@@ -420,7 +441,8 @@ export type GQLResolversParentTypes = {
   MemberRequirements: GQLMemberRequirements;
   MemberRequirementsInput: GQLMemberRequirementsInput;
   Mutation: {};
-  Notification: GQLNotification;
+  Notification: Omit<GQLNotification, 'user'> & { user: GQLResolversParentTypes['User'] };
+  NotificationInput: GQLNotificationInput;
   Organization: PrismaOrganization;
   Query: {};
   String: Scalars['String']['output'];
@@ -482,7 +504,8 @@ export type GQLMemberRequirementsResolvers<ContextType = any, ParentType extends
 export type GQLMutationResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['Mutation'] = GQLResolversParentTypes['Mutation']> = {
   createCouncil?: Resolver<GQLResolversTypes['Council'], ParentType, ContextType, RequireFields<GQLMutationCreateCouncilArgs, 'deployed' | 'organizationId'>>;
   createCouncilCreationForm?: Resolver<GQLResolversTypes['CouncilCreationForm'], ParentType, ContextType, Partial<GQLMutationCreateCouncilCreationFormArgs>>;
-  createNotification?: Resolver<GQLResolversTypes['Notification'], ParentType, ContextType, RequireFields<GQLMutationCreateNotificationArgs, 'address' | 'councilId' | 'notificationId' | 'sent' | 'userId'>>;
+  createNotification?: Resolver<GQLResolversTypes['Notification'], ParentType, ContextType, RequireFields<GQLMutationCreateNotificationArgs, 'councilId' | 'email' | 'notificationId' | 'userId'>>;
+  createNotifications?: Resolver<Array<GQLResolversTypes['Notification']>, ParentType, ContextType, RequireFields<GQLMutationCreateNotificationsArgs, 'notifications'>>;
   createOrganization?: Resolver<GQLResolversTypes['Organization'], ParentType, ContextType, RequireFields<GQLMutationCreateOrganizationArgs, 'name'>>;
   createUser?: Resolver<GQLResolversTypes['User'], ParentType, ContextType, RequireFields<GQLMutationCreateUserArgs, 'address' | 'email'>>;
   updateCouncil?: Resolver<GQLResolversTypes['Council'], ParentType, ContextType, RequireFields<GQLMutationUpdateCouncilArgs, 'deployed' | 'id'>>;
@@ -493,14 +516,16 @@ export type GQLMutationResolvers<ContextType = any, ParentType extends GQLResolv
 };
 
 export type GQLNotificationResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['Notification'] = GQLResolversParentTypes['Notification']> = {
-  address?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   councilId?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
   createdAt?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  email?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
+  notSentReason?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   notificationId?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   sent?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType>;
   sentAt?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   updatedAt?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  user?: Resolver<GQLResolversTypes['User'], ParentType, ContextType>;
   userId?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   variables?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;

@@ -27,6 +27,7 @@ model Council {
   organization           Organization         @relation(fields: [organizationId], references: [id])
   organizationId         String
   creationForm           CouncilCreationForm?
+  notifications          Notification[]
 }
 
 model User {
@@ -43,7 +44,7 @@ model User {
   agreementAdminOf  CouncilCreationForm[] @relation("AgreementAdmins")
   complianceAdminOf CouncilCreationForm[] @relation("ComplianceAdmins")
   payerOf           CouncilCreationForm[] @relation("Payer")
-  notifications     Notification[]        @relation("Notifications")
+  notifications     Notification[]
 }
 
 model CouncilCreationForm {
@@ -90,15 +91,17 @@ model Notification {
   id             String    @id @default(cuid())
   councilId      String
   notificationId String
-  address        String
+  email          String?
   userId         String
   sent           Boolean   @default(false)
   sentAt         DateTime?
-  variables      String?
+  notSentReason  String?
+  variables      String? // stringified json object
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @default(now()) @updatedAt
 
-  user User @relation("Notifications", fields: [userId], references: [id])
+  council Council @relation(fields: [councilId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
 }
 
 enum MemberSelectionType {
