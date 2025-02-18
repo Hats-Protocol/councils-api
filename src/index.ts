@@ -10,6 +10,9 @@ const port = process.env.PORT || 4000;
 
 const typeDefs = readFileSync(join(__dirname, "schema.graphql"), "utf8");
 
+const INTERNAL_API_KEY = process.env.INTERNAL_API_KEY;
+if (!INTERNAL_API_KEY) throw new Error("INTERNAL_API_KEY is not set");
+
 // Create a Yoga server instance
 const yoga = createYoga({
   schema: createSchema({
@@ -21,6 +24,10 @@ const yoga = createYoga({
     // console.log("token", token);
     if (token) {
       const userWallet = await getAuthenticatedUserWallet(token);
+      const internalToken = token.split("Bearer ")[1]
+      if (internalToken === INTERNAL_API_KEY) {
+        return { user: userWallet, token: internalToken };
+      }
       //console.log("userWallet", userWallet);
       return { user: userWallet };
     }

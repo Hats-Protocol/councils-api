@@ -29,8 +29,8 @@ class AuthorizationError extends GraphQLError {
 }
 
 // Helper function to check if user is authenticated
-const checkAuthenticated = (userWallet: string | null | undefined) => {
-  if (!userWallet) {
+const checkAuthenticated = (userWallet: string | null | undefined, apiKey?: string | null | undefined) => {
+  if (!userWallet && !apiKey) {
     throw new AuthenticationError(
       "You must be authenticated to perform this action"
     );
@@ -414,7 +414,7 @@ export const resolvers: GQLResolvers = {
     },
 
     createNotifications: async (__, { notifications }, context) => {
-      checkAuthenticated(context.user);
+      checkAuthenticated(context.user, context.token);
       const result = await prisma.notification.createManyAndReturn({
         data: notifications,
         include: { user: true },
@@ -430,7 +430,8 @@ export const resolvers: GQLResolvers = {
       }));
     },
 
-    updateNotification: async (__, { id, sent, sentAt, notSentReason }) => {
+    updateNotification: async (__, { id, sent, sentAt, notSentReason }, context) => {
+      checkAuthenticated(context.user, context.token);
       const result = await prisma.notification.update({
         where: { id },
         data: { sent, sentAt: sentAt ? new Date(sentAt) : undefined, notSentReason },
