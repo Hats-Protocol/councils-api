@@ -1,6 +1,6 @@
 type Mutation {
-  createOrganization(name: String!): Organization
-  updateOrganization(id: ID!, name: String!): Organization
+  createOrganization(name: String!): Organization!
+  updateOrganization(id: ID!, name: String!): Organization!
   createCouncil(
     deployed: Boolean!
     chain: Int
@@ -9,7 +9,7 @@ type Mutation {
     membersSelectionModule: String
     membersCriteriaModule: String
     organizationId: ID!
-  ): Council
+  ): Council!
   updateCouncil(
     id: ID!
     deployed: Boolean!
@@ -18,122 +18,201 @@ type Mutation {
     hsg: String
     membersSelectionModule: String
     membersCriteriaModule: String
-  ): Council
+    organizationId: ID
+  ): Council!
+  createUser(address: String!, email: String!, name: String, telegram: String): User!
   createCouncilCreationForm(
-    councilId: ID
     creator: String
+    organizationName: String
+    councilName: String
+    chain: Int
+    councilId: ID
+    councilDescription: String
     membersSelectionType: MemberSelectionType
     thresholdType: ThresholdType
     maxCouncilMembers: Int
     thresholdTarget: Int
     thresholdMin: Int
     collaborators: [String!]
-    membersAllowlist: AllowlistInput
-    membersElection: ElectionInput
-    agreementCriteria: AgreementInput
-    tokenCriteria: TokenInput
-    kycCriteria: KycInput
-    organizationName: String
-    councilName: String
-    chain: Int
-    councilDescription: String
-  ): CouncilCreationForm
+    members: [UserInput!]
+    admins: [UserInput!]
+    agreementAdmins: [UserInput!]
+    agreement: String
+    complianceAdmins: [UserInput!]
+    memberRequirements: MemberRequirementsInput
+    createComplianceAdminRole: Boolean
+    createAgreementAdminRole: Boolean
+    payer: UserInput
+    tokenAmount: String
+    tokenAddress: String
+  ): CouncilCreationForm!
   updateCouncilCreationForm(
     id: ID!
     creator: String
+    organizationName: String
+    councilName: String
+    councilId: ID
+    chain: Int
+    councilDescription: String
     membersSelectionType: MemberSelectionType
     thresholdType: ThresholdType
     maxCouncilMembers: Int
     thresholdTarget: Int
     thresholdMin: Int
     collaborators: [String!]
-    membersAllowlist: AllowlistInput
-    membersElection: ElectionInput
-    agreementCriteria: AgreementInput
-    tokenCriteria: TokenInput
-    kycCriteria: KycInput
-    organizationName: String
-    councilName: String
-    chain: Int
-    councilDescription: String
-  ): CouncilCreationForm
+    members: [UserInput!]
+    admins: [UserInput!]
+    agreementAdmins: [UserInput!]
+    agreement: String
+    complianceAdmins: [UserInput!]
+    memberRequirements: MemberRequirementsInput
+    createComplianceAdminRole: Boolean
+    createAgreementAdminRole: Boolean
+    payer: UserInput
+    tokenAmount: String
+    tokenAddress: String
+  ): CouncilCreationForm!
+  updateUser(id: ID!, address: String, email: String, name: String, telegram: String): User!
+  createNotification(
+    councilId: ID!
+    notificationId: String!
+    email: String!
+    userId: String!
+    variables: String
+  ): Notification!
+  createNotifications(notifications: [NotificationInput!]!): [Notification!]!
+  updateNotification(id: ID!, sent: Boolean!, sentAt: String, notSentReason: String): Notification!
+}
+
+input CouncilWhereInput {
+  hsg: String
+  safe: String
+  chain: Int
 }
 
 type Query {
-  organizations: [Organization]
-  organization(id: ID!): Organization
-  councils: [Council]
-  council(id: ID!): Council
-  councilCreationForms: [CouncilCreationForm]
-  councilCreationForm(id: ID!): CouncilCreationForm
+  organizations: [Organization!]!
+  councils(where: CouncilWhereInput): [Council!]!
+  organization(id: ID!): Organization!
+  council(id: ID!): Council!
+  councilCreationForms: [CouncilCreationForm!]!
+  councilCreationForm(id: ID!): CouncilCreationForm!
+  users: [User!]!
+  user(id: ID!): User
+  notifications: [Notification!]!
+  notification(id: ID!): Notification
 }
 
 type Organization {
   id: ID!
   name: String!
-  councils: [Council]
+  councils: [Council!]!
+  createdAt: String
+  updatedAt: String
 }
 
 type Council {
   id: ID!
-  deployed: Boolean
+  deployed: Boolean!
   chain: Int
   treeId: Int
   hsg: String
   membersSelectionModule: String
   membersCriteriaModule: String
-  organization: Organization
+  organization: Organization!
   creationForm: CouncilCreationForm
+}
+
+type User {
+  id: ID!
+  address: String!
+  email: String!
+  name: String
+  telegram: String
+  memberOf: [CouncilCreationForm!]!
+  adminOf: [CouncilCreationForm!]!
+  agreementAdminOf: [CouncilCreationForm!]!
+  complianceAdminOf: [CouncilCreationForm!]!
+  payerOf: [CouncilCreationForm!]!
+  notifications: [Notification!]
+  createdAt: String
+  updatedAt: String
+}
+
+input UserInput {
+  id: ID!
+  address: String!
+  email: String!
+  name: String
+  telegram: String
+}
+
+input NotificationInput {
+  councilId: ID!
+  notificationId: String!
+  email: String!
+  userId: String!
+  sent: Boolean!
+  sentAt: String
+  notSentReason: String
+  variables: String
 }
 
 type CouncilCreationForm {
   id: ID!
   council: Council
+  councilId: ID
   creator: String
+  payer: User
   organizationName: String
   councilName: String
   chain: Int
   councilDescription: String
   membersSelectionType: MemberSelectionType
-  membersAllowlist: AllowlistInitialData
-  membersElection: ElectionInitialData
-  agreementCriteria: AgreementCriteria
-  tokenCriteria: TokenCriteria
-  kycCriteria: KycCriteria
   thresholdType: ThresholdType
   maxCouncilMembers: Int
   thresholdTarget: Int
   thresholdMin: Int
-  collaborators: [String!]
-}
-
-type AllowlistInitialData {
-  id: ID!
-  form: CouncilCreationForm
-  admins: [String!]
-  members: [String!]
-}
-
-type ElectionInitialData {
-  id: ID!
-  form: CouncilCreationForm
-}
-
-type AgreementCriteria {
-  id: ID!
-  form: CouncilCreationForm
+  collaborators: [String!]!
+  members: [User!]
+  admins: [User!]
+  agreementAdmins: [User!]
   agreement: String
+  complianceAdmins: [User!]
+  memberRequirements: MemberRequirements
+  createComplianceAdminRole: Boolean
+  createAgreementAdminRole: Boolean
+  tokenAmount: String
+  tokenAddress: String
+  createdAt: String
+  updatedAt: String
 }
 
-type TokenCriteria {
-  id: ID!
-  form: CouncilCreationForm
+type MemberRequirements {
+  signAgreement: Boolean!
+  holdTokens: Boolean!
+  passCompliance: Boolean!
 }
 
-type KycCriteria {
+input MemberRequirementsInput {
+  signAgreement: Boolean!
+  holdTokens: Boolean!
+  passCompliance: Boolean!
+}
+
+type Notification {
   id: ID!
-  form: CouncilCreationForm
-  verifiers: [String!]
+  councilId: ID!
+  notificationId: String!
+  email: String!
+  sent: Boolean!
+  sentAt: String
+  notSentReason: String
+  variables: String
+  createdAt: String
+  updatedAt: String
+  userId: String!
+  user: User!
 }
 
 enum MemberSelectionType {
@@ -144,27 +223,4 @@ enum MemberSelectionType {
 enum ThresholdType {
   ABSOLUTE
   RELATIVE
-}
-
-input AllowlistInput {
-  admins: [String!]!
-  members: [String!]!
-}
-
-input ElectionInput {
-  # Temporary placeholder field until real fields are needed
-  placeholder: Boolean
-}
-
-input TokenInput {
-  # Temporary placeholder field until real fields are needed
-  placeholder: Boolean
-}
-
-input AgreementInput {
-  agreement: String!
-}
-
-input KycInput {
-  verifiers: [String!]!
 }

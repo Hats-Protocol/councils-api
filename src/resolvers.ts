@@ -1,154 +1,260 @@
-import { PrismaClient } from "@prisma/client";
-import {
-  Resolvers,
-  Organization as GQLOrganization,
-  Council as GQLCouncil,
-  CouncilCreationForm as GQLCouncilCreationForm,
-} from "./generated/graphql";
+import { CouncilCreationForm, PrismaClient } from "@prisma/client";
+import { GQLQueryCouncilsArgs, GQLResolvers } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
+import { GraphQLError } from "graphql";
 
 const prisma = new PrismaClient();
 
-export const resolvers: Resolvers = {
+// Custom error classes
+class AuthenticationError extends GraphQLError {
+  constructor(message: string) {
+    super(message, {
+      extensions: {
+        code: "UNAUTHENTICATED",
+        http: { status: 401 },
+      },
+    });
+  }
+}
+
+class AuthorizationError extends GraphQLError {
+  constructor(message: string) {
+    super(message, {
+      extensions: {
+        code: "FORBIDDEN",
+        http: { status: 403 },
+      },
+    });
+  }
+}
+
+// Helper function to check if user is authenticated
+const checkAuthenticated = (userWallet: string | null | undefined, apiKey?: string | null | undefined) => {
+  if (!userWallet && !apiKey) {
+    throw new AuthenticationError(
+      "You must be authenticated to perform this action"
+    );
+  }
+};
+
+// Helper function to check if user can update council creation form
+const checkCanUpdateForm = async (
+  formId: string,
+  userWallet: string | null | undefined
+) => {
+  checkAuthenticated(userWallet);
+
+  const form = await prisma.councilCreationForm.findUnique({
+    where: { id: formId },
+    include: {
+      admins: true,
+    },
+  });
+
+  if (!form) {
+    throw new GraphQLError(`Form with ID ${formId} not found`, {
+      extensions: {
+        code: "NOT_FOUND",
+        http: { status: 404 },
+      },
+    });
+  }
+
+  if (
+    form.creator?.toLowerCase() !== userWallet?.toLowerCase() &&
+    !form.admins.some(
+      (admin) => admin.address?.toLowerCase() === userWallet?.toLowerCase()
+    )
+  ) {
+    throw new AuthorizationError(
+      "You must be the creator or an admin to update this form"
+    );
+  }
+};
+
+// Helper function to check for duplicate addresses within a role
+const checkDuplicateAddressesInRole = (
+  users: { id: string; address: string; email: string; name?: string | null }[] | undefined | null,
+  roleName: string,
+) => {
+  if (!users) return;
+
+  const addressCounts = users.reduce(
+    (acc, user) => {
+      acc[user.address] = (acc[user.address] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  );
+
+  const duplicateAddresses = Object.entries(addressCounts)
+    .filter(([, count]) => count > 1)
+    .map(([address]) => address);
+
+  if (duplicateAddresses.length > 0) {
+    throw new Error(`Duplicate addresses found in ${roleName} role: ${duplicateAddresses.join(", ")}`);
+  }
+};
+
+export const resolvers: GQLResolvers = {
   Query: {
-    organizations: async (_, __, { user }) => {
-      console.log("user", user);
-      const orgs = await prisma.organization.findMany();
-      return orgs;
+    organizations: async () => {
+      return prisma.organization.findMany();
     },
-    councils: async () => {
-      const councils = await prisma.council.findMany();
-      return councils;
-    },
-    organization: async (_, { id }) => {
-      const organization = await prisma.organization.findUnique({
-        where: { id },
+
+    councils: async (__, args: Partial<GQLQueryCouncilsArgs>) => {
+      return prisma.council.findMany({
+        where: args.where || {},
       });
-      if (!organization) {
-        throw new Error(`Organization with ID ${id} not found`);
-      }
-      return organization;
     },
-    council: async (_, { id }) => {
-      const council = await prisma.council.findUnique({
-        where: { id },
-      });
-      if (!council) {
-        throw new Error(`Council with ID ${id} not found`);
-      }
+
+    organization: async (__, { id }) => {
+      const org = await prisma.organization.findUnique({ where: { id } });
+      if (!org) throw new Error(`Organization with ID ${id} not found`);
+      return org;
+    },
+
+    council: async (__, { id }) => {
+      const council = await prisma.council.findUnique({ where: { id } });
+      if (!council) throw new Error(`Council with ID ${id} not found`);
       return council;
     },
+
     councilCreationForms: async () => {
-      const forms = await prisma.councilCreationForm.findMany();
-      return forms.map((form) => ({
+      const forms = await prisma.councilCreationForm.findMany({
+        include: {
+          members: true,
+          admins: true,
+          agreementAdmins: true,
+          complianceAdmins: true,
+          payer: true,
+        },
+      });
+      return forms.map((form: CouncilCreationForm) => ({
         ...form,
         membersSelectionType: toMemberSelectionType(form.membersSelectionType),
         thresholdType: toThresholdType(form.thresholdType),
       }));
     },
-    councilCreationForm: async (_, { id }) => {
+
+    councilCreationForm: async (__, { id }) => {
       const form = await prisma.councilCreationForm.findUnique({
         where: { id },
+        include: {
+          members: true,
+          admins: true,
+          agreementAdmins: true,
+          complianceAdmins: true,
+        },
       });
-      if (!form) {
-        throw new Error(`Council creation form with ID ${id} not found`);
-      }
+      if (!form) throw new Error(`Form with ID ${id} not found`);
       return {
         ...form,
         membersSelectionType: toMemberSelectionType(form.membersSelectionType),
         thresholdType: toThresholdType(form.thresholdType),
       };
     },
+
+    users: async () => {
+      return prisma.user.findMany();
+    },
+
+    user: async (__, { id }) => {
+      return prisma.user.findUnique({
+        where: { id },
+        include: {
+          // notifications: true,
+        },
+      });
+    },
+
+    notifications: async () => {
+      const notifications = await prisma.notification.findMany({ include: { user: true } });
+      return notifications.map((notification) => ({
+        ...notification,
+        email: notification.email!,
+        sentAt: notification.sentAt?.toISOString(),
+        createdAt: notification.createdAt.toISOString(),
+        updatedAt: notification.updatedAt.toISOString(),
+      }));
+    },
+
+    notification: async (__, { id }) => {
+      const notification = await prisma.notification.findUnique({ where: { id }, include: { user: true } });
+      if (!notification) throw new Error(`Notification with ID ${id} not found`);
+      return {
+        ...notification,
+        email: notification.email!,
+        sentAt: notification.sentAt?.toISOString(),
+        createdAt: notification.createdAt.toISOString(),
+        updatedAt: notification.updatedAt.toISOString(),
+      };
+    },
   },
+
   Mutation: {
-    createOrganization: async (_, { name }) => {
-      const organization = await prisma.organization.create({
+    createUser: async (__, { address, email, name, telegram }, context) => {
+      checkAuthenticated(context.user);
+      return prisma.user.create({
+        data: { address, email, name, telegram },
+      });
+    },
+
+    createOrganization: async (__, { name }, context) => {
+      checkAuthenticated(context.user);
+      return prisma.organization.create({
         data: { name },
       });
-      return organization;
     },
-    updateOrganization: async (_, { id, name }) => {
-      const organization = await prisma.organization.update({
-        where: { id },
-        data: { name },
-      });
-      return organization;
-    },
+
     createCouncil: async (
-      _,
-      {
-        deployed,
-        chain,
-        treeId,
-        hsg,
-        membersSelectionModule,
-        membersCriteriaModule,
-        organizationId,
-      }
+      __,
+      { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
+      context
     ) => {
-      const council = await prisma.council.create({
-        data: {
-          deployed,
-          chain,
-          treeId,
-          hsg,
-          membersSelectionModule,
-          membersCriteriaModule,
-          organization: { connect: { id: organizationId } },
-        },
+      checkAuthenticated(context.user);
+      return prisma.council.create({
+        data: { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
       });
-      return council;
     },
-    updateCouncil: async (
-      _,
-      {
-        id,
-        deployed,
-        chain,
-        treeId,
-        hsg,
-        membersSelectionModule,
-        membersCriteriaModule,
-      }
-    ) => {
-      const council = await prisma.council.update({
-        where: { id },
-        data: {
-          deployed,
-          chain,
-          treeId,
-          hsg,
-          membersSelectionModule,
-          membersCriteriaModule,
-        },
-      });
-      return council;
-    },
+
     createCouncilCreationForm: async (
-      _,
+      __,
       {
-        councilId,
         creator,
+        organizationName,
+        councilName,
+        chain,
+        councilDescription,
         membersSelectionType,
         thresholdType,
         maxCouncilMembers,
         thresholdTarget,
         thresholdMin,
         collaborators,
-        membersAllowlist,
-        membersElection,
-        agreementCriteria,
-        tokenCriteria,
-        kycCriteria,
-        organizationName,
-        councilName,
-        chain,
-        councilDescription,
-      }
+        members,
+        admins,
+        agreementAdmins,
+        agreement,
+        complianceAdmins,
+        memberRequirements,
+        createComplianceAdminRole,
+        createAgreementAdminRole,
+        payer,
+        tokenAmount,
+        tokenAddress,
+      },
+      context
     ) => {
+      checkAuthenticated(context.user);
+      // Check for duplicates within each role
+      checkDuplicateAddressesInRole(members, "members");
+      checkDuplicateAddressesInRole(admins, "admins");
+      checkDuplicateAddressesInRole(agreementAdmins, "agreement admins");
+      checkDuplicateAddressesInRole(complianceAdmins, "compliance admins");
+
       const form = await prisma.councilCreationForm.create({
         data: {
-          council: councilId ? { connect: { id: councilId } } : undefined,
           creator,
           organizationName,
           councilName,
@@ -160,45 +266,32 @@ export const resolvers: Resolvers = {
           thresholdTarget,
           thresholdMin,
           collaborators: collaborators || [],
-          membersAllowlist: membersAllowlist
-            ? {
-                create: {
-                  admins: membersAllowlist.admins,
-                  members: membersAllowlist.members,
-                },
-              }
+          agreement,
+          signAgreement: memberRequirements?.signAgreement ?? false,
+          holdTokens: memberRequirements?.holdTokens ?? false,
+          passCompliance: memberRequirements?.passCompliance ?? false,
+          createComplianceAdminRole,
+          createAgreementAdminRole,
+          tokenAmount,
+          tokenAddress,
+          members: members ? { connect: members.map((user) => ({ id: user.id })) } : undefined,
+          admins: admins ? { connect: admins.map((user) => ({ id: user.id })) } : undefined,
+          agreementAdmins: agreementAdmins ? { connect: agreementAdmins.map((user) => ({ id: user.id })) } : undefined,
+          complianceAdmins: complianceAdmins
+            ? { connect: complianceAdmins.map((user) => ({ id: user.id })) }
             : undefined,
-          membersElection: membersElection
-            ? {
-                create: {},
-              }
-            : undefined,
-          agreementCriteria: agreementCriteria
-            ? {
-                create: {
-                  agreement: agreementCriteria.agreement,
-                },
-              }
-            : undefined,
-          tokenCriteria: tokenCriteria
-            ? {
-                create: {},
-              }
-            : undefined,
-          kycCriteria: kycCriteria
-            ? {
-                create: {
-                  verifiers: kycCriteria.verifiers,
-                },
-              }
-            : undefined,
+          payer: payer ? { connect: { id: payer.id } } : undefined,
+          membersSet: members !== undefined,
+          adminsSet: admins !== undefined,
+          agreementAdminsSet: agreementAdmins !== undefined,
+          complianceAdminsSet: complianceAdmins !== undefined,
         },
         include: {
-          membersAllowlist: true,
-          membersElection: true,
-          agreementCriteria: true,
-          tokenCriteria: true,
-          kycCriteria: true,
+          members: true,
+          admins: true,
+          agreementAdmins: true,
+          complianceAdmins: true,
+          payer: true,
         },
       });
 
@@ -208,33 +301,50 @@ export const resolvers: Resolvers = {
         thresholdType: toThresholdType(form.thresholdType),
       };
     },
+
     updateCouncilCreationForm: async (
-      _,
+      __,
       {
         id,
         creator,
+        organizationName,
+        councilName,
+        councilId,
+        chain,
+        councilDescription,
         membersSelectionType,
         thresholdType,
         maxCouncilMembers,
         thresholdTarget,
         thresholdMin,
         collaborators,
-        membersAllowlist,
-        membersElection,
-        agreementCriteria,
-        tokenCriteria,
-        kycCriteria,
-        organizationName,
-        councilName,
-        chain,
-        councilDescription,
-      }
+        members,
+        admins,
+        agreementAdmins,
+        agreement,
+        complianceAdmins,
+        memberRequirements,
+        createComplianceAdminRole,
+        createAgreementAdminRole,
+        payer,
+        tokenAmount,
+        tokenAddress,
+      },
+      context
     ) => {
+      await checkCanUpdateForm(id, context.user);
+      // Check for duplicates within each role
+      checkDuplicateAddressesInRole(members, "members");
+      checkDuplicateAddressesInRole(admins, "admins");
+      checkDuplicateAddressesInRole(agreementAdmins, "agreement admins");
+      checkDuplicateAddressesInRole(complianceAdmins, "compliance admins");
+
       const form = await prisma.councilCreationForm.update({
         where: { id },
         data: {
           creator,
           organizationName,
+          councilId: councilId ?? undefined,
           councilName,
           chain,
           councilDescription,
@@ -243,195 +353,266 @@ export const resolvers: Resolvers = {
           maxCouncilMembers,
           thresholdTarget,
           thresholdMin,
-          collaborators: collaborators || undefined,
-          membersAllowlist: membersAllowlist
-            ? {
-                upsert: {
-                  create: {
-                    admins: membersAllowlist.admins,
-                    members: membersAllowlist.members,
-                  },
-                  update: {
-                    admins: membersAllowlist.admins,
-                    members: membersAllowlist.members,
-                  },
-                },
-              }
-            : undefined,
-          membersElection: membersElection
-            ? {
-                upsert: {
-                  create: {},
-                  update: {},
-                },
-              }
-            : undefined,
-          agreementCriteria: agreementCriteria
-            ? {
-                upsert: {
-                  create: {
-                    agreement: agreementCriteria.agreement,
-                  },
-                  update: {
-                    agreement: agreementCriteria.agreement,
-                  },
-                },
-              }
-            : undefined,
-          tokenCriteria: tokenCriteria
-            ? {
-                upsert: {
-                  create: {},
-                  update: {},
-                },
-              }
-            : undefined,
-          kycCriteria: kycCriteria
-            ? {
-                upsert: {
-                  create: {
-                    verifiers: kycCriteria.verifiers,
-                  },
-                  update: {
-                    verifiers: kycCriteria.verifiers,
-                  },
-                },
-              }
-            : undefined,
+          collaborators: collaborators ?? undefined,
+          agreement,
+          signAgreement: memberRequirements?.signAgreement ?? undefined,
+          holdTokens: memberRequirements?.holdTokens ?? undefined,
+          passCompliance: memberRequirements?.passCompliance ?? undefined,
+          createComplianceAdminRole: createComplianceAdminRole ?? undefined,
+          createAgreementAdminRole: createAgreementAdminRole ?? undefined,
+          tokenAmount: tokenAmount ?? undefined,
+          tokenAddress: tokenAddress ?? undefined,
+          members: members ? { set: members.map((user) => ({ id: user.id })) } : undefined,
+          admins: admins ? { set: admins.map((user) => ({ id: user.id })) } : undefined,
+          agreementAdmins: agreementAdmins ? { set: agreementAdmins.map((user) => ({ id: user.id })) } : undefined,
+          complianceAdmins: complianceAdmins ? { set: complianceAdmins.map((user) => ({ id: user.id })) } : undefined,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          payer: (payer ? { connect: { id: payer.id } } : undefined) as any,
+          membersSet: members !== undefined ? true : undefined,
+          adminsSet: admins !== undefined ? true : undefined,
+          agreementAdminsSet: agreementAdmins !== undefined ? true : undefined,
+          complianceAdminsSet: complianceAdmins !== undefined ? true : undefined,
         },
         include: {
-          membersAllowlist: true,
-          membersElection: true,
-          agreementCriteria: true,
-          tokenCriteria: true,
-          kycCriteria: true,
+          members: true,
+          admins: true,
+          agreementAdmins: true,
+          complianceAdmins: true,
+          payer: true,
         },
       });
+
       return {
         ...form,
         membersSelectionType: toMemberSelectionType(form.membersSelectionType),
         thresholdType: toThresholdType(form.thresholdType),
       };
     },
-  },
-  Organization: {
-    councils: (parent: GQLOrganization) => {
-      return prisma.council.findMany({
-        where: { organizationId: parent.id },
+
+    createNotification: async (__, { councilId, notificationId, email, userId, variables }, context) => {
+      checkAuthenticated(context.user);
+      const result = await prisma.notification.create({
+        data: {
+          councilId,
+          notificationId,
+          email,
+          userId,
+          variables,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        include: { user: true },
+      });
+
+      return {
+        ...result,
+        email: result.email!,
+        sentAt: result.sentAt?.toISOString(),
+        createdAt: result.createdAt.toISOString(),
+        updatedAt: result.updatedAt.toISOString(),
+      };
+    },
+
+    createNotifications: async (__, { notifications }, context) => {
+      checkAuthenticated(context.user, context.token);
+      const result = await prisma.notification.createManyAndReturn({
+        data: notifications,
+        include: { user: true },
+      });
+
+      return result.map((notification) => ({
+        ...notification,
+        user: notification.user!,
+        email: notification.email!,
+        sentAt: notification.sentAt?.toISOString(),
+        createdAt: notification.createdAt.toISOString(),
+        updatedAt: notification.updatedAt.toISOString(),
+      }));
+    },
+
+    updateNotification: async (__, { id, sent, sentAt, notSentReason }, context) => {
+      checkAuthenticated(context.user, context.token);
+      const result = await prisma.notification.update({
+        where: { id },
+        data: { sent, sentAt: sentAt ? new Date(sentAt) : undefined, notSentReason },
+        include: { user: true },
+      });
+
+      return {
+        ...result,
+        email: result.email!,
+        sentAt: result.sentAt?.toISOString(),
+        createdAt: result.createdAt.toISOString(),
+        updatedAt: result.updatedAt.toISOString(),
+      };
+    },
+
+    updateUser: async (__, { id, address, email, name, telegram }, context) => {
+      checkAuthenticated(context.user);
+      return prisma.user.update({
+        where: { id },
+        data: {
+          address: address ?? undefined,
+          email: email ?? undefined,
+          name: name ?? undefined,
+          telegram: telegram ?? undefined,
+        },
+      });
+    },
+
+    updateOrganization: async (__, { id, name }, context) => {
+      checkAuthenticated(context.user);
+      return prisma.organization.update({
+        where: { id },
+        data: { name },
+      });
+    },
+
+    updateCouncil: async (
+      __,
+      {
+        id,
+        deployed,
+        chain,
+        treeId,
+        hsg,
+        membersSelectionModule,
+        membersCriteriaModule,
+      },
+      context
+    ) => {
+      checkAuthenticated(context.user);
+      return prisma.council.update({
+        where: { id },
+        data: {
+          deployed,
+          chain,
+          treeId,
+          hsg,
+          membersSelectionModule,
+          membersCriteriaModule,
+        },
       });
     },
   },
+
+  // Type resolvers
+  Organization: {
+    councils: (parent) => {
+      return prisma.council.findMany({ where: { organizationId: parent.id } });
+    },
+  },
+
   Council: {
-    organization: async (parent: GQLCouncil) => {
+    organization: async (parent) => {
       const council = await prisma.council.findUnique({
         where: { id: parent.id },
         include: { organization: true },
       });
-
-      if (!council) {
-        throw new Error(`Council with ID ${parent.id} not found`);
-      }
+      if (!council) throw new Error(`Council with ID ${parent.id} not found`);
 
       return council.organization;
     },
-    creationForm: async (parent: GQLCouncil) => {
-      const council = await prisma.council.findUnique({
-        where: { id: parent.id },
-        include: { creationForm: true },
-      });
-
-      if (!council) {
-        throw new Error(`Council with ID ${parent.id} not found`);
-      }
-
-      if (!council.creationForm) {
-        throw new Error(`Council with ID ${parent.id} has no creation form`);
-      }
-
-      const membersSelectionType = toMemberSelectionType(
-        council.creationForm.membersSelectionType
-      );
-      const thresholdType = toThresholdType(council.creationForm.thresholdType);
-
-      return {
-        ...council.creationForm,
-        membersSelectionType,
-        thresholdType,
-      };
+    creationForm: (parent) => {
+      return prisma.councilCreationForm.findUnique({ where: { councilId: parent.id } });
     },
   },
+
+  User: {
+    memberOf: (parent) => {
+      return prisma.councilCreationForm.findMany({
+        where: {
+          members: {
+            some: { address: parent.address },
+          },
+        },
+      });
+    },
+    adminOf: (parent) => {
+      return prisma.councilCreationForm.findMany({
+        where: {
+          admins: {
+            some: { address: parent.address },
+          },
+        },
+      });
+    },
+    agreementAdminOf: (parent) => {
+      return prisma.councilCreationForm.findMany({
+        where: { agreementAdmins: { some: { address: parent.address } } },
+      });
+    },
+    complianceAdminOf: (parent) => {
+      return prisma.councilCreationForm.findMany({
+        where: { complianceAdmins: { some: { address: parent.address } } },
+      });
+    },
+  },
+
   CouncilCreationForm: {
-    council: async (parent: GQLCouncilCreationForm) => {
-      const councilCreationForm = await prisma.councilCreationForm.findUnique({
+    council: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
         where: { id: parent.id },
         include: { council: true },
       });
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
 
-      if (!councilCreationForm) {
-        throw new Error(`Council creation form with ID ${parent.id} not found`);
-      }
-
-      return councilCreationForm.council;
+      return form.council;
     },
-    membersAllowlist: async (parent: GQLCouncilCreationForm) => {
-      const councilCreationForm = await prisma.councilCreationForm.findUnique({
+
+    members: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
         where: { id: parent.id },
-        include: { membersAllowlist: true },
+        include: { members: true },
       });
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
 
-      if (!councilCreationForm) {
-        throw new Error(`Council creation form with ID ${parent.id} not found`);
-      }
-
-      return councilCreationForm.membersAllowlist;
+      return form.membersSet ? form.members : null;
     },
-    membersElection: async (parent: GQLCouncilCreationForm) => {
-      const councilCreationForm = await prisma.councilCreationForm.findUnique({
+
+    admins: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
         where: { id: parent.id },
-        include: { membersElection: true },
+        include: { admins: true },
       });
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
 
-      if (!councilCreationForm) {
-        throw new Error(`Council creation form with ID ${parent.id} not found`);
-      }
-
-      return councilCreationForm.membersElection;
+      return form.adminsSet ? form.admins : null;
     },
-    agreementCriteria: async (parent: GQLCouncilCreationForm) => {
-      const councilCreationForm = await prisma.councilCreationForm.findUnique({
+
+    agreementAdmins: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
         where: { id: parent.id },
-        include: { agreementCriteria: true },
+        include: { agreementAdmins: true },
       });
-
-      if (!councilCreationForm) {
-        throw new Error(`Council creation form with ID ${parent.id} not found`);
-      }
-
-      return councilCreationForm.agreementCriteria;
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+      return form.agreementAdminsSet ? form.agreementAdmins : null;
     },
-    tokenCriteria: async (parent: GQLCouncilCreationForm) => {
-      const councilCreationForm = await prisma.councilCreationForm.findUnique({
+
+    complianceAdmins: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
         where: { id: parent.id },
-        include: { tokenCriteria: true },
+        include: { complianceAdmins: true },
       });
-
-      if (!councilCreationForm) {
-        throw new Error(`Council creation form with ID ${parent.id} not found`);
-      }
-
-      return councilCreationForm.tokenCriteria;
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+      return form.complianceAdminsSet ? form.complianceAdmins : null;
     },
-    kycCriteria: async (parent: GQLCouncilCreationForm) => {
-      const councilCreationForm = await prisma.councilCreationForm.findUnique({
+
+    memberRequirements: (parent) => {
+      return {
+        signAgreement: parent.signAgreement,
+        holdTokens: parent.holdTokens,
+        passCompliance: parent.passCompliance,
+      };
+    },
+
+    payer: async (parent) => {
+      const form = await prisma.councilCreationForm.findUnique({
         where: { id: parent.id },
-        include: { kycCriteria: true },
+        include: { payer: true },
       });
-
-      if (!councilCreationForm) {
-        throw new Error(`Council creation form with ID ${parent.id} not found`);
-      }
-
-      return councilCreationForm.kycCriteria;
+      if (!form) throw new Error(`Form with ID ${parent.id} not found`);
+      return form.payer;
     },
   },
 };

@@ -3,12 +3,15 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { resolvers } from "./resolvers";
 import { createYoga, createSchema } from "graphql-yoga";
-import { getAuthenticatedUserId } from "./authMiddleware";
+import { getAuthenticatedUserWallet } from "./authMiddleware";
 
 const app = express();
 const port = process.env.PORT || 4000;
 
 const typeDefs = readFileSync(join(__dirname, "schema.graphql"), "utf8");
+
+const INTERNAL_API_KEY = process.env.INTERNAL_API_KEY;
+if (!INTERNAL_API_KEY) throw new Error("INTERNAL_API_KEY is not set");
 
 // Create a Yoga server instance
 const yoga = createYoga({
@@ -18,9 +21,15 @@ const yoga = createYoga({
   }),
   context: async ({ request }) => {
     const token = request.headers.get("authorization");
-    console.log("token", token);
+    // console.log("token", token);
     if (token) {
-      return { user: await getAuthenticatedUserId(token) };
+      const userWallet = await getAuthenticatedUserWallet(token);
+      const internalToken = token.split("Bearer ")[1]
+      if (internalToken === INTERNAL_API_KEY) {
+        return { user: userWallet, token: internalToken };
+      }
+      //console.log("userWallet", userWallet);
+      return { user: userWallet };
     }
   },
 });
