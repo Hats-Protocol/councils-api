@@ -98,8 +98,14 @@ const checkDuplicateAddressesInRole = (
 
 export const resolvers: GQLResolvers = {
   Query: {
-    organizations: async () => {
-      return prisma.organization.findMany();
+    organizations: async (__, { where }) => {
+      if (where?.name) {
+        const orgs = await prisma.organization.findMany({ where: { name: where.name } });
+        return orgs;
+      }
+
+      const orgs = await prisma.organization.findMany();
+      return orgs;
     },
 
     councils: async (__, args: Partial<GQLQueryCouncilsArgs>) => {
@@ -109,6 +115,7 @@ export const resolvers: GQLResolvers = {
     },
 
     organization: async (__, { id }) => {
+      if (!id) throw new Error('ID is required');
       const org = await prisma.organization.findUnique({ where: { id } });
       if (!org) throw new Error(`Organization with ID ${id} not found`);
       return org;
@@ -366,8 +373,7 @@ export const resolvers: GQLResolvers = {
           admins: admins ? { set: admins.map((user) => ({ id: user.id })) } : undefined,
           agreementAdmins: agreementAdmins ? { set: agreementAdmins.map((user) => ({ id: user.id })) } : undefined,
           complianceAdmins: complianceAdmins ? { set: complianceAdmins.map((user) => ({ id: user.id })) } : undefined,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          payer: (payer ? { connect: { id: payer.id } } : undefined) as any,
+          payer: (payer ? { connect: { id: payer.id } } : undefined) as any, // TODO can't find payer on model
           membersSet: members !== undefined ? true : undefined,
           adminsSet: admins !== undefined ? true : undefined,
           agreementAdminsSet: agreementAdmins !== undefined ? true : undefined,

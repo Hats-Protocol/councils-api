@@ -265,6 +265,10 @@ export type GQLOrganization = {
   updatedAt?: Maybe<Scalars['String']['output']>;
 };
 
+export type GQLOrganizationWhereInput = {
+  name?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type GQLQuery = {
   __typename?: 'Query';
   council: GQLCouncil;
@@ -302,6 +306,11 @@ export type GQLQueryNotificationArgs = {
 
 export type GQLQueryOrganizationArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type GQLQueryOrganizationsArgs = {
+  where?: InputMaybe<GQLOrganizationWhereInput>;
 };
 
 
@@ -423,6 +432,7 @@ export type GQLResolversTypes = {
   Notification: ResolverTypeWrapper<Omit<GQLNotification, 'user'> & { user: GQLResolversTypes['User'] }>;
   NotificationInput: GQLNotificationInput;
   Organization: ResolverTypeWrapper<PrismaOrganization>;
+  OrganizationWhereInput: GQLOrganizationWhereInput;
   Query: ResolverTypeWrapper<{}>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   ThresholdType: GQLThresholdType;
@@ -444,6 +454,7 @@ export type GQLResolversParentTypes = {
   Notification: Omit<GQLNotification, 'user'> & { user: GQLResolversParentTypes['User'] };
   NotificationInput: GQLNotificationInput;
   Organization: PrismaOrganization;
+  OrganizationWhereInput: GQLOrganizationWhereInput;
   Query: {};
   String: Scalars['String']['output'];
   User: PrismaUser;
@@ -548,7 +559,7 @@ export type GQLQueryResolvers<ContextType = any, ParentType extends GQLResolvers
   notification?: Resolver<Maybe<GQLResolversTypes['Notification']>, ParentType, ContextType, RequireFields<GQLQueryNotificationArgs, 'id'>>;
   notifications?: Resolver<Array<GQLResolversTypes['Notification']>, ParentType, ContextType>;
   organization?: Resolver<GQLResolversTypes['Organization'], ParentType, ContextType, RequireFields<GQLQueryOrganizationArgs, 'id'>>;
-  organizations?: Resolver<Array<GQLResolversTypes['Organization']>, ParentType, ContextType>;
+  organizations?: Resolver<Array<GQLResolversTypes['Organization']>, ParentType, ContextType, Partial<GQLQueryOrganizationsArgs>>;
   user?: Resolver<Maybe<GQLResolversTypes['User']>, ParentType, ContextType, RequireFields<GQLQueryUserArgs, 'id'>>;
   users?: Resolver<Array<GQLResolversTypes['User']>, ParentType, ContextType>;
 };
