@@ -90,8 +90,12 @@ input CouncilWhereInput {
   chain: Int
 }
 
+input OrganizationWhereInput {
+  name: String
+}
+
 type Query {
-  organizations: [Organization!]!
+  organizations(where: OrganizationWhereInput): [Organization!]!
   councils(where: CouncilWhereInput): [Council!]!
   organization(id: ID!): Organization!
   council(id: ID!): Council!

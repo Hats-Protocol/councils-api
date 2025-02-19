@@ -98,8 +98,14 @@ const checkDuplicateAddressesInRole = (
 
 export const resolvers: GQLResolvers = {
   Query: {
-    organizations: async () => {
-      return prisma.organization.findMany();
+    organizations: async (__, { where }) => {
+      if (where?.name) {
+        const orgs = await prisma.organization.findMany({ where: { name: where.name } });
+        return orgs;
+      }
+
+      const orgs = await prisma.organization.findMany();
+      return orgs;
     },
 
     councils: async (__, args: Partial<GQLQueryCouncilsArgs>) => {
@@ -109,6 +115,7 @@ export const resolvers: GQLResolvers = {
     },
 
     organization: async (__, { id }) => {
+      if (!id) throw new Error('ID is required');
       const org = await prisma.organization.findUnique({ where: { id } });
       if (!org) throw new Error(`Organization with ID ${id} not found`);
       return org;
