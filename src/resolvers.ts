@@ -31,17 +31,12 @@ class AuthorizationError extends GraphQLError {
 // Helper function to check if user is authenticated
 const checkAuthenticated = (userWallet: string | null | undefined, apiKey?: string | null | undefined) => {
   if (!userWallet && !apiKey) {
-    throw new AuthenticationError(
-      "You must be authenticated to perform this action"
-    );
+    throw new AuthenticationError("You must be authenticated to perform this action");
   }
 };
 
 // Helper function to check if user can update council creation form
-const checkCanUpdateForm = async (
-  formId: string,
-  userWallet: string | null | undefined
-) => {
+const checkCanUpdateForm = async (formId: string, userWallet: string | null | undefined) => {
   checkAuthenticated(userWallet);
 
   const form = await prisma.councilCreationForm.findUnique({
@@ -62,13 +57,9 @@ const checkCanUpdateForm = async (
 
   if (
     form.creator?.toLowerCase() !== userWallet?.toLowerCase() &&
-    !form.admins.some(
-      (admin) => admin.address?.toLowerCase() === userWallet?.toLowerCase()
-    )
+    !form.admins.some((admin) => admin.address?.toLowerCase() === userWallet?.toLowerCase())
   ) {
-    throw new AuthorizationError(
-      "You must be the creator or an admin to update this form"
-    );
+    throw new AuthorizationError("You must be the creator or an admin to update this form");
   }
 };
 
@@ -100,7 +91,9 @@ export const resolvers: GQLResolvers = {
   Query: {
     organizations: async (__, { where }) => {
       if (where?.name) {
-        const orgs = await prisma.organization.findMany({ where: { name: where.name } });
+        const orgs = await prisma.organization.findMany({
+          where: { name: { mode: "insensitive", equals: where.name } },
+        });
         return orgs;
       }
 
@@ -115,7 +108,7 @@ export const resolvers: GQLResolvers = {
     },
 
     organization: async (__, { id }) => {
-      if (!id) throw new Error('ID is required');
+      if (!id) throw new Error("ID is required");
       const org = await prisma.organization.findUnique({ where: { id } });
       if (!org) throw new Error(`Organization with ID ${id} not found`);
       return org;
@@ -217,7 +210,7 @@ export const resolvers: GQLResolvers = {
     createCouncil: async (
       __,
       { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
-      context
+      context,
     ) => {
       checkAuthenticated(context.user);
       return prisma.council.create({
@@ -251,7 +244,7 @@ export const resolvers: GQLResolvers = {
         tokenAmount,
         tokenAddress,
       },
-      context
+      context,
     ) => {
       checkAuthenticated(context.user);
       // Check for duplicates within each role
@@ -337,7 +330,7 @@ export const resolvers: GQLResolvers = {
         tokenAmount,
         tokenAddress,
       },
-      context
+      context,
     ) => {
       await checkCanUpdateForm(id, context.user);
       // Check for duplicates within each role
@@ -476,16 +469,8 @@ export const resolvers: GQLResolvers = {
 
     updateCouncil: async (
       __,
-      {
-        id,
-        deployed,
-        chain,
-        treeId,
-        hsg,
-        membersSelectionModule,
-        membersCriteriaModule,
-      },
-      context
+      { id, deployed, chain, treeId, hsg, membersSelectionModule, membersCriteriaModule },
+      context,
     ) => {
       checkAuthenticated(context.user);
       return prisma.council.update({
