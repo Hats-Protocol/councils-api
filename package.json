@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
-    "@privy-io/server-auth": "^1.16.2",
+    "@privy-io/server-auth": "^1.19.2",
     "express": "^4.21.1",
     "graphql": "^16.9.0",
     "graphql-yoga": "^5.10.1"
