@@ -202,9 +202,7 @@ export const resolvers: GQLResolvers = {
 
     createOrganization: async (__, { name }, context) => {
       checkAuthenticated(context.user);
-      return prisma.organization.create({
-        data: { name },
-      });
+      return prisma.organization.create({ data: { name } });
     },
 
     createCouncil: async (

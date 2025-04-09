@@ -1,8 +1,9 @@
 import express from "express";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { resolvers } from "./resolvers";
 import { createYoga, createSchema } from "graphql-yoga";
+
+import { resolvers } from "./resolvers";
 import { getAuthenticatedUserWallet } from "./authMiddleware";
 
 const app = express();
@@ -24,7 +25,7 @@ const yoga = createYoga({
     // console.log("token", token);
     if (token) {
       const userWallet = await getAuthenticatedUserWallet(token);
-      const internalToken = token.split("Bearer ")[1]
+      const internalToken = token.split("Bearer ")[1];
       if (internalToken === INTERNAL_API_KEY) {
         return { user: userWallet, token: internalToken };
       }
@@ -32,6 +33,7 @@ const yoga = createYoga({
       return { user: userWallet };
     }
   },
+  plugins: [],
 });
 
 app.use("/graphql", yoga);

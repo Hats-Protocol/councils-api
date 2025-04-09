@@ -1,0 +1,100 @@
+Table Organization {
+  id text pk unique
+  name text unique
+  createdAt timestamp [note: "now, on create"]
+  updatedAt timestamp [note: "now, on save"]
+}
+
+Table Council {
+  id text pk unique
+  deployed boolean [default: false, note: "Used as 'active' satus. Crrently only adding councils for deployed instances"]
+  chain integer
+  treeId integer
+  hsg text
+  memberSelectionModule text [note: "References the Appointment/Selection module"]
+  memberCriteriaModule text [note: "References the Compliance module for the frontend"]
+  organizationId text [ref: - Organization.id]
+  createdAt timestamp [note: "now, on create"]
+  updatedAt timestamp [note: "now, on update"]
+}
+
+Table CouncilCreationForm {
+  id text pk unique
+  councilId text [ref: - Council.id]
+  creator text
+  memberSelectionType MemberSelectionType
+  thresholdType ThresholdType
+  maxCouncilMembers integer
+  thresholdTarget integer
+  thresholdMin integer
+  collaborators string[] [note: "* deprecated *"]
+  chain integer
+  councilDescription text
+  councilName text
+  organizationName text
+  agreement text
+  payerId text [ref: - User.id]
+  tokenAddress text
+  tokenAmount text
+  // council switches (deprecated)
+  holdTokens boolean [note: "unused, deprecated"]
+  passCompliance boolean [note: "unused, deprecated"]
+  signAgreement boolean [note: "unused, deprecated"]
+  createComplianceAdminRole boolean [note: "unused, deprecated"]
+  adminsSet boolean [note: "unused, deprecated"]
+  agreementAdminsSet boolean [note: "unused, deprecated"]
+  complianceAdminsSet boolean [note: "unused, deprecated"]
+  membersSet boolean [note: "unused, deprecated"]
+  createAgreementAdminRole boolean [note: "unused, deprecated"]
+
+  createdAt timestamp [note: "now, on create"]
+  updatedAt timestamp [note: "now, on update"]
+}
+
+Table User {
+  id text pk unique
+  email text [not null]
+  address text [not null]
+  telegram text
+}
+
+Table Subscription {
+  id text pk unique
+}
+
+// enums
+enum MemberSelectionType {
+  allowlist
+  election
+}
+
+enum ThresholdType {
+  absolute
+  relative
+}
+
+// relationships
+Table admins {
+  id text pk unique
+  councilCreationFormId text [ref: - CouncilCreationForm.id]
+  userId text [ref: - User.id]
+}
+
+Table complianceAdmins {
+  id text pk unique
+  councilCreationFormId text [ref: - CouncilCreationForm.id]
+  userId text [ref: - User.id]
+}
+
+Table agreementAdmins {
+  id text pk unique
+  councilCreationFormId text [ref: - CouncilCreationForm.id]
+  userId text [ref: - User.id]
+}
+
+Table members {
+  id text pk unique
+  councilCreationFormId text [ref: - CouncilCreationForm.id]
+  userId text [ref: - User.id]
+}
+
