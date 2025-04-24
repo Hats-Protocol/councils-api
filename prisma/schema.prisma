@@ -48,32 +48,35 @@ model User {
 }
 
 model CouncilCreationForm {
-  id                        String               @id @default(cuid())
-  council                   Council?             @relation(fields: [councilId], references: [id])
-  councilId                 String?              @unique
-  creator                   String?
-  payer                     User?                @relation("Payer", fields: [payerId], references: [id])
-  payerId                   String?
-  organizationName          String?
-  councilName               String?
-  chain                     Int?
-  councilDescription        String?
-  membersSelectionType      MemberSelectionType?
-  thresholdType             ThresholdType?
-  maxCouncilMembers         Int?
-  thresholdTarget           Int?
-  thresholdMin              Int?
-  collaborators             String[]             @default([])
+  id                      String               @id @default(cuid())
+  council                 Council?             @relation(fields: [councilId], references: [id])
+  councilId               String?              @unique
+  creator                 String?
+  payer                   User?                @relation("Payer", fields: [payerId], references: [id])
+  payerId                 String?
+  organizationName        String?
+  councilName             String?
+  chain                   Int?
+  councilDescription      String?
+  membersSelectionType    MemberSelectionType?
+  thresholdType           ThresholdType?
+  maxCouncilMembers       Int?
+  thresholdTarget         Int?
+  thresholdMin            Int?
+  eligibilityRequirements String?
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @default(now()) @updatedAt
+
+  // deprecated for eligibilityRequirements // TODO remove
   agreement                 String?
-  signAgreement             Boolean              @default(false)
-  holdTokens                Boolean              @default(false)
-  passCompliance            Boolean              @default(false)
+  signAgreement             Boolean  @default(false)
+  holdTokens                Boolean  @default(false)
+  passCompliance            Boolean  @default(false)
   createComplianceAdminRole Boolean?
   createAgreementAdminRole  Boolean?
   tokenAmount               String?
   tokenAddress              String?
-  createdAt                 DateTime             @default(now())
-  updatedAt                 DateTime             @default(now()) @updatedAt
+  collaborators             String[] @default([])
 
   // Flags to track if relations were set
   membersSet          Boolean @default(false)
