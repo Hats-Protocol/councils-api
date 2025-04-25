@@ -47,6 +47,7 @@ export type GQLCouncilCreationForm = {
   createComplianceAdminRole?: Maybe<Scalars['Boolean']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   creator?: Maybe<Scalars['String']['output']>;
+  eligibilityRequirements?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   maxCouncilMembers?: Maybe<Scalars['Int']['output']>;
   memberRequirements?: Maybe<GQLMemberRequirements>;
@@ -489,6 +490,7 @@ export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extend
   createComplianceAdminRole?: Resolver<Maybe<GQLResolversTypes['Boolean']>, ParentType, ContextType>;
   createdAt?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   creator?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  eligibilityRequirements?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
   maxCouncilMembers?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   memberRequirements?: Resolver<Maybe<GQLResolversTypes['MemberRequirements']>, ParentType, ContextType>;
