@@ -127,6 +127,7 @@ export type GQLMutationCreateCouncilCreationFormArgs = {
   createAgreementAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   createComplianceAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   creator?: InputMaybe<Scalars['String']['input']>;
+  eligibilityRequirements?: InputMaybe<Scalars['String']['input']>;
   maxCouncilMembers?: InputMaybe<Scalars['Int']['input']>;
   memberRequirements?: InputMaybe<GQLMemberRequirementsInput>;
   members?: InputMaybe<Array<GQLUserInput>>;
@@ -193,6 +194,7 @@ export type GQLMutationUpdateCouncilCreationFormArgs = {
   createAgreementAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   createComplianceAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   creator?: InputMaybe<Scalars['String']['input']>;
+  eligibilityRequirements?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   maxCouncilMembers?: InputMaybe<Scalars['Int']['input']>;
   memberRequirements?: InputMaybe<GQLMemberRequirementsInput>;

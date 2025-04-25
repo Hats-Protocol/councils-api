@@ -327,6 +327,7 @@ export const resolvers: GQLResolvers = {
         payer,
         tokenAmount,
         tokenAddress,
+        eligibilityRequirements,
       },
       context,
     ) => {
@@ -369,6 +370,7 @@ export const resolvers: GQLResolvers = {
           adminsSet: admins !== undefined ? true : undefined,
           agreementAdminsSet: agreementAdmins !== undefined ? true : undefined,
           complianceAdminsSet: complianceAdmins !== undefined ? true : undefined,
+          eligibilityRequirements: eligibilityRequirements ?? null,
         },
         include: {
           members: true,
