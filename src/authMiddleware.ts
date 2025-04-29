@@ -1,6 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import { PrivyClient } from "@privy-io/server-auth";
 
+// TODO handle role based access
+
 export const authenticateJWT = async (req: Request, res: Response, next: NextFunction) => {
   const privyClient = new PrivyClient(process.env.PRIVY_APP_ID as string, process.env.PRIVY_APP_SECRET as string);
 

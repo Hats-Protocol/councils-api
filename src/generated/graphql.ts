@@ -38,6 +38,7 @@ export type GQLCouncilCreationForm = {
   agreementAdmins?: Maybe<Array<GQLUser>>;
   chain?: Maybe<Scalars['Int']['output']>;
   collaborators: Array<Scalars['String']['output']>;
+  completedOptionalSteps?: Maybe<Scalars['String']['output']>;
   complianceAdmins?: Maybe<Array<GQLUser>>;
   council?: Maybe<GQLCouncil>;
   councilDescription?: Maybe<Scalars['String']['output']>;
@@ -120,6 +121,7 @@ export type GQLMutationCreateCouncilCreationFormArgs = {
   agreementAdmins?: InputMaybe<Array<GQLUserInput>>;
   chain?: InputMaybe<Scalars['Int']['input']>;
   collaborators?: InputMaybe<Array<Scalars['String']['input']>>;
+  completedOptionalSteps?: InputMaybe<Scalars['String']['input']>;
   complianceAdmins?: InputMaybe<Array<GQLUserInput>>;
   councilDescription?: InputMaybe<Scalars['String']['input']>;
   councilId?: InputMaybe<Scalars['ID']['input']>;
@@ -187,6 +189,7 @@ export type GQLMutationUpdateCouncilCreationFormArgs = {
   agreementAdmins?: InputMaybe<Array<GQLUserInput>>;
   chain?: InputMaybe<Scalars['Int']['input']>;
   collaborators?: InputMaybe<Array<Scalars['String']['input']>>;
+  completedOptionalSteps?: InputMaybe<Scalars['String']['input']>;
   complianceAdmins?: InputMaybe<Array<GQLUserInput>>;
   councilDescription?: InputMaybe<Scalars['String']['input']>;
   councilId?: InputMaybe<Scalars['ID']['input']>;
@@ -483,6 +486,7 @@ export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extend
   agreementAdmins?: Resolver<Maybe<Array<GQLResolversTypes['User']>>, ParentType, ContextType>;
   chain?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   collaborators?: Resolver<Array<GQLResolversTypes['String']>, ParentType, ContextType>;
+  completedOptionalSteps?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   complianceAdmins?: Resolver<Maybe<Array<GQLResolversTypes['User']>>, ParentType, ContextType>;
   council?: Resolver<Maybe<GQLResolversTypes['Council']>, ParentType, ContextType>;
   councilDescription?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
