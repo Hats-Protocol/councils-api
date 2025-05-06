@@ -38,6 +38,7 @@ export type GQLCouncilCreationForm = {
   agreementAdmins?: Maybe<Array<GQLUser>>;
   chain?: Maybe<Scalars['Int']['output']>;
   collaborators: Array<Scalars['String']['output']>;
+  completedOptionalSteps?: Maybe<Scalars['String']['output']>;
   complianceAdmins?: Maybe<Array<GQLUser>>;
   council?: Maybe<GQLCouncil>;
   councilDescription?: Maybe<Scalars['String']['output']>;
@@ -47,6 +48,7 @@ export type GQLCouncilCreationForm = {
   createComplianceAdminRole?: Maybe<Scalars['Boolean']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   creator?: Maybe<Scalars['String']['output']>;
+  eligibilityRequirements?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   maxCouncilMembers?: Maybe<Scalars['Int']['output']>;
   memberRequirements?: Maybe<GQLMemberRequirements>;
@@ -119,6 +121,7 @@ export type GQLMutationCreateCouncilCreationFormArgs = {
   agreementAdmins?: InputMaybe<Array<GQLUserInput>>;
   chain?: InputMaybe<Scalars['Int']['input']>;
   collaborators?: InputMaybe<Array<Scalars['String']['input']>>;
+  completedOptionalSteps?: InputMaybe<Scalars['String']['input']>;
   complianceAdmins?: InputMaybe<Array<GQLUserInput>>;
   councilDescription?: InputMaybe<Scalars['String']['input']>;
   councilId?: InputMaybe<Scalars['ID']['input']>;
@@ -126,6 +129,7 @@ export type GQLMutationCreateCouncilCreationFormArgs = {
   createAgreementAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   createComplianceAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   creator?: InputMaybe<Scalars['String']['input']>;
+  eligibilityRequirements?: InputMaybe<Scalars['String']['input']>;
   maxCouncilMembers?: InputMaybe<Scalars['Int']['input']>;
   memberRequirements?: InputMaybe<GQLMemberRequirementsInput>;
   members?: InputMaybe<Array<GQLUserInput>>;
@@ -185,6 +189,7 @@ export type GQLMutationUpdateCouncilCreationFormArgs = {
   agreementAdmins?: InputMaybe<Array<GQLUserInput>>;
   chain?: InputMaybe<Scalars['Int']['input']>;
   collaborators?: InputMaybe<Array<Scalars['String']['input']>>;
+  completedOptionalSteps?: InputMaybe<Scalars['String']['input']>;
   complianceAdmins?: InputMaybe<Array<GQLUserInput>>;
   councilDescription?: InputMaybe<Scalars['String']['input']>;
   councilId?: InputMaybe<Scalars['ID']['input']>;
@@ -192,6 +197,7 @@ export type GQLMutationUpdateCouncilCreationFormArgs = {
   createAgreementAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   createComplianceAdminRole?: InputMaybe<Scalars['Boolean']['input']>;
   creator?: InputMaybe<Scalars['String']['input']>;
+  eligibilityRequirements?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   maxCouncilMembers?: InputMaybe<Scalars['Int']['input']>;
   memberRequirements?: InputMaybe<GQLMemberRequirementsInput>;
@@ -480,6 +486,7 @@ export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extend
   agreementAdmins?: Resolver<Maybe<Array<GQLResolversTypes['User']>>, ParentType, ContextType>;
   chain?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   collaborators?: Resolver<Array<GQLResolversTypes['String']>, ParentType, ContextType>;
+  completedOptionalSteps?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   complianceAdmins?: Resolver<Maybe<Array<GQLResolversTypes['User']>>, ParentType, ContextType>;
   council?: Resolver<Maybe<GQLResolversTypes['Council']>, ParentType, ContextType>;
   councilDescription?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
@@ -489,6 +496,7 @@ export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extend
   createComplianceAdminRole?: Resolver<Maybe<GQLResolversTypes['Boolean']>, ParentType, ContextType>;
   createdAt?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   creator?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
+  eligibilityRequirements?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
   maxCouncilMembers?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   memberRequirements?: Resolver<Maybe<GQLResolversTypes['MemberRequirements']>, ParentType, ContextType>;

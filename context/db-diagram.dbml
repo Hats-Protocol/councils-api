@@ -36,7 +36,9 @@ Table CouncilCreationForm {
   payerId text [ref: - User.id]
   tokenAddress text
   tokenAmount text
-  // council switches (deprecated)
+  eligibilityRequirements string [note: "JSON string of the eligibility requirements"]
+  
+  // council switches (deprecated in favor of eligibilityRequirements)
   holdTokens boolean [note: "unused, deprecated"]
   passCompliance boolean [note: "unused, deprecated"]
   signAgreement boolean [note: "unused, deprecated"]

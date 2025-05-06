@@ -16,7 +16,8 @@ pnpm dev
 
 Database migrated via Github Actions
 
-```bash
-pnpm deploy
-```
+Build on push to `main`
 
+## Schema
+
+![Schema](./context/schema.png)

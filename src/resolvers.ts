@@ -241,6 +241,8 @@ export const resolvers: GQLResolvers = {
         payer,
         tokenAmount,
         tokenAddress,
+        completedOptionalSteps,
+        eligibilityRequirements,
       },
       context,
     ) => {
@@ -279,10 +281,12 @@ export const resolvers: GQLResolvers = {
             ? { connect: complianceAdmins.map((user) => ({ id: user.id })) }
             : undefined,
           payer: payer ? { connect: { id: payer.id } } : undefined,
-          membersSet: members !== undefined,
-          adminsSet: admins !== undefined,
-          agreementAdminsSet: agreementAdmins !== undefined,
-          complianceAdminsSet: complianceAdmins !== undefined,
+          membersSet: members !== undefined ? true : undefined,
+          adminsSet: admins !== undefined ? true : undefined,
+          agreementAdminsSet: agreementAdmins !== undefined ? true : undefined,
+          complianceAdminsSet: complianceAdmins !== undefined ? true : undefined,
+          ...(eligibilityRequirements !== undefined ? { eligibilityRequirements } : {}),
+          ...(completedOptionalSteps !== undefined ? { completedOptionalSteps } : {}),
         },
         include: {
           members: true,
@@ -327,6 +331,8 @@ export const resolvers: GQLResolvers = {
         payer,
         tokenAmount,
         tokenAddress,
+        eligibilityRequirements,
+        completedOptionalSteps,
       },
       context,
     ) => {
@@ -342,7 +348,8 @@ export const resolvers: GQLResolvers = {
         data: {
           creator,
           organizationName,
-          councilId: councilId ?? undefined,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          councilId: (councilId ?? undefined) as any,
           councilName,
           chain,
           councilDescription,
@@ -364,11 +371,13 @@ export const resolvers: GQLResolvers = {
           admins: admins ? { set: admins.map((user) => ({ id: user.id })) } : undefined,
           agreementAdmins: agreementAdmins ? { set: agreementAdmins.map((user) => ({ id: user.id })) } : undefined,
           complianceAdmins: complianceAdmins ? { set: complianceAdmins.map((user) => ({ id: user.id })) } : undefined,
-          payer: (payer ? { connect: { id: payer.id } } : undefined) as any, // TODO can't find payer on model
+          payer: payer ? { connect: { id: payer.id } } : undefined,
           membersSet: members !== undefined ? true : undefined,
           adminsSet: admins !== undefined ? true : undefined,
           agreementAdminsSet: agreementAdmins !== undefined ? true : undefined,
           complianceAdminsSet: complianceAdmins !== undefined ? true : undefined,
+          ...(eligibilityRequirements !== undefined ? { eligibilityRequirements } : {}),
+          ...(completedOptionalSteps !== undefined ? { completedOptionalSteps } : {}),
         },
         include: {
           members: true,

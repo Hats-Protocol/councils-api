@@ -45,6 +45,8 @@ type Mutation {
     payer: UserInput
     tokenAmount: String
     tokenAddress: String
+    eligibilityRequirements: String
+    completedOptionalSteps: String
   ): CouncilCreationForm!
   updateCouncilCreationForm(
     id: ID!
@@ -71,6 +73,8 @@ type Mutation {
     payer: UserInput
     tokenAmount: String
     tokenAddress: String
+    eligibilityRequirements: String
+    completedOptionalSteps: String
   ): CouncilCreationForm!
   updateUser(id: ID!, address: String, email: String, name: String, telegram: String): User!
   createNotification(
@@ -188,6 +192,8 @@ type CouncilCreationForm {
   createAgreementAdminRole: Boolean
   tokenAmount: String
   tokenAddress: String
+  eligibilityRequirements: String
+  completedOptionalSteps: String
   createdAt: String
   updatedAt: String
 }
