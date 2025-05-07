@@ -96,6 +96,7 @@ input CouncilWhereInput {
 
 input OrganizationWhereInput {
   name: String
+  userAddress: String
 }
 
 type Query {

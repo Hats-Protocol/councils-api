@@ -273,6 +273,7 @@ export type GQLOrganization = {
 
 export type GQLOrganizationWhereInput = {
   name?: InputMaybe<Scalars['String']['input']>;
+  userAddress?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type GQLQuery = {
