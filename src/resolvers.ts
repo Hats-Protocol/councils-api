@@ -90,6 +90,63 @@ const checkDuplicateAddressesInRole = (
 export const resolvers: GQLResolvers = {
   Query: {
     organizations: async (__, { where }) => {
+      if (where?.userAddress) {
+        // Find all organizations that have councils with creation forms where the user is in any role
+        const orgs = await prisma.organization.findMany({
+          where: {
+            councils: {
+              some: {
+                creationForm: {
+                  OR: [
+                    {
+                      members: {
+                        some: {
+                          address: {
+                            equals: where.userAddress,
+                            mode: "insensitive",
+                          },
+                        },
+                      },
+                    },
+                    {
+                      admins: {
+                        some: {
+                          address: {
+                            equals: where.userAddress,
+                            mode: "insensitive",
+                          },
+                        },
+                      },
+                    },
+                    {
+                      agreementAdmins: {
+                        some: {
+                          address: {
+                            equals: where.userAddress,
+                            mode: "insensitive",
+                          },
+                        },
+                      },
+                    },
+                    {
+                      complianceAdmins: {
+                        some: {
+                          address: {
+                            equals: where.userAddress,
+                            mode: "insensitive",
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        });
+        return orgs;
+      }
+
       if (where?.name) {
         const orgs = await prisma.organization.findMany({
           where: { name: { mode: "insensitive", equals: where.name } },
