@@ -1,9 +1,8 @@
-import { CouncilCreationForm, PrismaClient } from "@prisma/client";
+import { CouncilCreationForm } from "@prisma/client";
 import { GQLQueryCouncilsArgs, GQLResolvers } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
 import { GraphQLError } from "graphql";
-
-const prisma = new PrismaClient();
+import { prisma } from "./lib/prisma";
 
 // Custom error classes
 class AuthenticationError extends GraphQLError {
