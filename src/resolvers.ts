@@ -1,9 +1,8 @@
-import { CouncilCreationForm, PrismaClient } from "@prisma/client";
+import { CouncilCreationForm } from "@prisma/client";
 import { GQLQueryCouncilsArgs, GQLResolvers } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
 import { GraphQLError } from "graphql";
-
-const prisma = new PrismaClient();
+import { prisma } from "./lib/prisma";
 
 // Custom error classes
 class AuthenticationError extends GraphQLError {
@@ -85,6 +84,12 @@ const checkDuplicateAddressesInRole = (
   if (duplicateAddresses.length > 0) {
     throw new Error(`Duplicate addresses found in ${roleName} role: ${duplicateAddresses.join(", ")}`);
   }
+};
+
+// Helper function to validate CUID format
+// CUIDs are 25 characters long and start with 'c'
+const isValidCUID = (id: string) => {
+  return /^c[a-z0-9]{24}$/.test(id);
 };
 
 export const resolvers: GQLResolvers = {
@@ -195,6 +200,16 @@ export const resolvers: GQLResolvers = {
     },
 
     councilCreationForm: async (__, { id }) => {
+      // First validate the ID format
+      if (!isValidCUID(id)) {
+        throw new GraphQLError(`Invalid council draft ID format`, {
+          extensions: {
+            code: "BAD_REQUEST",
+            http: { status: 400 },
+          },
+        });
+      }
+
       const form = await prisma.councilCreationForm.findUnique({
         where: { id },
         include: {
@@ -204,7 +219,16 @@ export const resolvers: GQLResolvers = {
           complianceAdmins: true,
         },
       });
-      if (!form) throw new Error(`Form with ID ${id} not found`);
+
+      if (!form) {
+        throw new GraphQLError(`Council draft not found`, {
+          extensions: {
+            code: "NOT_FOUND",
+            http: { status: 404 },
+          },
+        });
+      }
+
       return {
         ...form,
         membersSelectionType: toMemberSelectionType(form.membersSelectionType),
