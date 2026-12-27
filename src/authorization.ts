@@ -107,12 +107,19 @@ export const requireCanAttachUsers = async (users: (UserRef | UserRef[] | null |
 
 /**
  * A user's address decides which forms it administers, so changing a user affects every form it is on.
- * The viewer must be able to edit all of them.
+ * The viewer must be able to edit all of them, unless it is updating its own record and keeping the address.
  */
-export const requireCanUpdateUser = async (id: string, context: Context) => {
+export const requireCanUpdateUser = async (
+  { id, address }: UserRef & { address?: string | null },
+  context: Context,
+) => {
   requireAuthenticated(context);
   const { viewer } = context;
   if (viewer.kind !== "wallet") return;
+
+  const isOwnRecord = { id, address: sameAddress(viewer.address) };
+  const keepsAddress = !address || address.toLowerCase() === viewer.address.toLowerCase();
+  if (keepsAddress && (await prisma.user.count({ where: isOwnRecord }))) return;
 
   const editable = formsEditableBy(viewer.address);
   const allowed = await prisma.user.count({
@@ -123,4 +130,23 @@ export const requireCanUpdateUser = async (id: string, context: Context) => {
     },
   });
   if (!allowed) throw forbidden("You must be able to edit every council this user is on");
+};
+
+/** The address to store as a new record's `createdBy`. */
+export const creatorAddress = ({ viewer }: Context) => (viewer.kind === "wallet" ? viewer.address : undefined);
+
+/** A council page shows the linked form, so only the wallet that created the council may link one. */
+export const requireCanLinkCouncil = async (councilId: string, formId: string, context: Context) => {
+  const { viewer } = context;
+  if (viewer.kind === "internal") return;
+  requireAuthenticated(context);
+  if (viewer.kind !== "wallet") return;
+
+  const allowed = await prisma.council.count({
+    where: {
+      id: councilId,
+      OR: [{ createdBy: sameAddress(viewer.address) }, { creationForm: { id: formId } }],
+    },
+  });
+  if (!allowed) throw forbidden("Only the wallet that created this council may link a form to it");
 };

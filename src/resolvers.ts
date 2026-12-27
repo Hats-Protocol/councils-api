@@ -6,10 +6,12 @@ import { prisma } from "./lib/prisma";
 import {
   canEditForm,
   canSeeContact,
+  creatorAddress,
   internalOnly,
   requireAuthenticated,
   requireCanAttachUsers,
   requireCanEditForm,
+  requireCanLinkCouncil,
   requireCanUpdateUser,
 } from "./authorization";
 
@@ -227,9 +229,8 @@ export const resolvers: GQLResolvers = {
   Mutation: {
     createUser: async (__, { address, email, name, telegram }, context) => {
       requireAuthenticated(context);
-      const createdBy = context.viewer.kind === "wallet" ? context.viewer.address : undefined;
       return prisma.user.create({
-        data: { address, email, name, telegram, createdBy },
+        data: { address, email, name, telegram, createdBy: creatorAddress(context) },
       });
     },
 
@@ -245,7 +246,16 @@ export const resolvers: GQLResolvers = {
     ) => {
       requireAuthenticated(context);
       return prisma.council.create({
-        data: { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
+        data: {
+          deployed,
+          organizationId,
+          hsg,
+          chain,
+          treeId,
+          membersSelectionModule,
+          membersCriteriaModule,
+          createdBy: creatorAddress(context),
+        },
       });
     },
 
@@ -371,6 +381,7 @@ export const resolvers: GQLResolvers = {
       context,
     ) => {
       await requireCanEditForm(id, context);
+      if (councilId) await requireCanLinkCouncil(councilId, id, context);
       await requireCanAttachUsers([members, admins, agreementAdmins, complianceAdmins, payer], context);
       // Check for duplicates within each role
       checkDuplicateAddressesInRole(members, "members");
@@ -486,7 +497,7 @@ export const resolvers: GQLResolvers = {
     }),
 
     updateUser: async (__, { id, address, email, name, telegram }, context) => {
-      await requireCanUpdateUser(id, context);
+      await requireCanUpdateUser({ id, address }, context);
       return prisma.user.update({
         where: { id },
         data: {

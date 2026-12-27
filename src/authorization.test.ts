@@ -130,7 +130,7 @@ test("every other operation requires the internal key, and no mutation is anonym
 const UPDATE_USER = `mutation ($id: ID!) { updateUser(id: $id, name: "New") { name email } }`;
 test("only an editor of every council a user is on may update that user", async () => {
   const { member } = data;
-  for (const address of ["0xStranger", "0xMember", "0xCompliance"]) {
+  for (const address of ["0xStranger", "0xCompliance"]) {
     assert.equal((await run(wallet(address), UPDATE_USER, { id: member.id })).code, "FORBIDDEN", address);
   }
   assert.deepEqual((await run(wallet("0xAdmin"), UPDATE_USER, { id: member.id })).data.updateUser, {
@@ -174,4 +174,34 @@ test("the app's flow works: create a user, start a draft, add a member and a pay
     members: [{ id: invited.id, email: invited.email }],
     payer: { email: invited.email },
   });
+});
+
+test("a user may update their own details but not move the record to another address", async () => {
+  const update = `mutation ($id: ID!, $address: String) { updateUser(id: $id, address: $address, email: "new@example.com") { email } }`;
+  const own = { id: data.member.id, address: "0xmember" };
+  assert.equal((await run(wallet("0xMember"), update, own)).data.updateUser.email, "new@example.com");
+  const moved = { id: data.member.id, address: "0xCreator" };
+  assert.equal((await run(wallet("0xMember"), update, moved)).code, "FORBIDDEN");
+});
+
+const createCouncil = (viewer: Viewer, hsg: string) =>
+  run(
+    viewer,
+    `mutation ($org: ID!, $hsg: String) {
+    createCouncil(deployed: true, chain: 10, hsg: $hsg, organizationId: $org) { id } }`,
+    { org: data.organization.id, hsg },
+  );
+const LINK = `mutation ($id: ID!, $councilId: ID) { updateCouncilCreationForm(id: $id, councilId: $councilId) { council { id } } }`;
+
+test("a council cannot be duplicated, and only its creator can link a form to it", async () => {
+  assert.notEqual((await createCouncil(wallet("0xStranger"), "0xHsg")).errors, undefined);
+  assert.equal(await prisma.council.count(), 1);
+
+  const councilId = (await createCouncil(wallet("0xDeployer"), "0xNew")).data.createCouncil.id;
+  const theirs = await prisma.councilCreationForm.create({ data: { creator: "0xStranger" } });
+  assert.equal((await run(wallet("0xStranger"), LINK, { id: theirs.id, councilId })).code, "FORBIDDEN");
+
+  const own = await prisma.councilCreationForm.create({ data: { creator: "0xDeployer" } });
+  const linked = await run(wallet("0xdeployer"), LINK, { id: own.id, councilId });
+  assert.equal(linked.data.updateCouncilCreationForm.council.id, councilId);
 });
