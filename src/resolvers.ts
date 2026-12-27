@@ -3,64 +3,17 @@ import { GQLQueryCouncilsArgs, GQLResolvers } from "./generated/graphql";
 import { toMemberSelectionType, toThresholdType } from "./utils";
 import { GraphQLError } from "graphql";
 import { prisma } from "./lib/prisma";
-
-// Custom error classes
-class AuthenticationError extends GraphQLError {
-  constructor(message: string) {
-    super(message, {
-      extensions: {
-        code: "UNAUTHENTICATED",
-        http: { status: 401 },
-      },
-    });
-  }
-}
-
-class AuthorizationError extends GraphQLError {
-  constructor(message: string) {
-    super(message, {
-      extensions: {
-        code: "FORBIDDEN",
-        http: { status: 403 },
-      },
-    });
-  }
-}
-
-// Helper function to check if user is authenticated
-const checkAuthenticated = (userWallet: string | null | undefined, apiKey?: string | null | undefined) => {
-  if (!userWallet && !apiKey) {
-    throw new AuthenticationError("You must be authenticated to perform this action");
-  }
-};
-
-// Helper function to check if user can update council creation form
-const checkCanUpdateForm = async (formId: string, userWallet: string | null | undefined) => {
-  checkAuthenticated(userWallet);
-
-  const form = await prisma.councilCreationForm.findUnique({
-    where: { id: formId },
-    include: {
-      admins: true,
-    },
-  });
-
-  if (!form) {
-    throw new GraphQLError(`Form with ID ${formId} not found`, {
-      extensions: {
-        code: "NOT_FOUND",
-        http: { status: 404 },
-      },
-    });
-  }
-
-  if (
-    form.creator?.toLowerCase() !== userWallet?.toLowerCase() &&
-    !form.admins.some((admin) => admin.address?.toLowerCase() === userWallet?.toLowerCase())
-  ) {
-    throw new AuthorizationError("You must be the creator or an admin to update this form");
-  }
-};
+import {
+  canEditForm,
+  canSeeContact,
+  creatorAddress,
+  internalOnly,
+  requireAuthenticated,
+  requireCanAttachUsers,
+  requireCanEditForm,
+  requireCanLinkCouncil,
+  requireCanUpdateUser,
+} from "./authorization";
 
 // Helper function to check for duplicate addresses within a role
 const checkDuplicateAddressesInRole = (
@@ -182,7 +135,7 @@ export const resolvers: GQLResolvers = {
       return council;
     },
 
-    councilCreationForms: async () => {
+    councilCreationForms: internalOnly(async () => {
       const forms = await prisma.councilCreationForm.findMany({
         include: {
           members: true,
@@ -197,7 +150,7 @@ export const resolvers: GQLResolvers = {
         membersSelectionType: toMemberSelectionType(form.membersSelectionType),
         thresholdType: toThresholdType(form.thresholdType),
       }));
-    },
+    }),
 
     councilCreationForm: async (__, { id }) => {
       // First validate the ID format
@@ -236,20 +189,20 @@ export const resolvers: GQLResolvers = {
       };
     },
 
-    users: async () => {
+    users: internalOnly(async () => {
       return prisma.user.findMany();
-    },
+    }),
 
-    user: async (__, { id }) => {
+    user: internalOnly(async (__, { id }) => {
       return prisma.user.findUnique({
         where: { id },
         include: {
           // notifications: true,
         },
       });
-    },
+    }),
 
-    notifications: async () => {
+    notifications: internalOnly(async () => {
       const notifications = await prisma.notification.findMany({ include: { user: true } });
       return notifications.map((notification) => ({
         ...notification,
@@ -258,9 +211,9 @@ export const resolvers: GQLResolvers = {
         createdAt: notification.createdAt.toISOString(),
         updatedAt: notification.updatedAt.toISOString(),
       }));
-    },
+    }),
 
-    notification: async (__, { id }) => {
+    notification: internalOnly(async (__, { id }) => {
       const notification = await prisma.notification.findUnique({ where: { id }, include: { user: true } });
       if (!notification) throw new Error(`Notification with ID ${id} not found`);
       return {
@@ -270,19 +223,19 @@ export const resolvers: GQLResolvers = {
         createdAt: notification.createdAt.toISOString(),
         updatedAt: notification.updatedAt.toISOString(),
       };
-    },
+    }),
   },
 
   Mutation: {
     createUser: async (__, { address, email, name, telegram }, context) => {
-      checkAuthenticated(context.user);
+      requireAuthenticated(context);
       return prisma.user.create({
-        data: { address, email, name, telegram },
+        data: { address, email, name, telegram, createdBy: creatorAddress(context) },
       });
     },
 
     createOrganization: async (__, { name }, context) => {
-      checkAuthenticated(context.user);
+      requireAuthenticated(context);
       return prisma.organization.create({ data: { name } });
     },
 
@@ -291,9 +244,18 @@ export const resolvers: GQLResolvers = {
       { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
       context,
     ) => {
-      checkAuthenticated(context.user);
+      requireAuthenticated(context);
       return prisma.council.create({
-        data: { deployed, organizationId, hsg, chain, treeId, membersSelectionModule, membersCriteriaModule },
+        data: {
+          deployed,
+          organizationId,
+          hsg,
+          chain,
+          treeId,
+          membersSelectionModule,
+          membersCriteriaModule,
+          createdBy: creatorAddress(context),
+        },
       });
     },
 
@@ -327,7 +289,8 @@ export const resolvers: GQLResolvers = {
       },
       context,
     ) => {
-      checkAuthenticated(context.user);
+      requireAuthenticated(context);
+      await requireCanAttachUsers([members, admins, agreementAdmins, complianceAdmins, payer], context);
       // Check for duplicates within each role
       checkDuplicateAddressesInRole(members, "members");
       checkDuplicateAddressesInRole(admins, "admins");
@@ -417,7 +380,9 @@ export const resolvers: GQLResolvers = {
       },
       context,
     ) => {
-      await checkCanUpdateForm(id, context.user);
+      await requireCanEditForm(id, context);
+      if (councilId) await requireCanLinkCouncil(councilId, id, context);
+      await requireCanAttachUsers([members, admins, agreementAdmins, complianceAdmins, payer], context);
       // Check for duplicates within each role
       checkDuplicateAddressesInRole(members, "members");
       checkDuplicateAddressesInRole(admins, "admins");
@@ -476,8 +441,7 @@ export const resolvers: GQLResolvers = {
       };
     },
 
-    createNotification: async (__, { councilId, notificationId, email, userId, variables }, context) => {
-      checkAuthenticated(context.user);
+    createNotification: internalOnly(async (__, { councilId, notificationId, email, userId, variables }) => {
       const result = await prisma.notification.create({
         data: {
           councilId,
@@ -498,10 +462,9 @@ export const resolvers: GQLResolvers = {
         createdAt: result.createdAt.toISOString(),
         updatedAt: result.updatedAt.toISOString(),
       };
-    },
+    }),
 
-    createNotifications: async (__, { notifications }, context) => {
-      checkAuthenticated(context.user, context.token);
+    createNotifications: internalOnly(async (__, { notifications }) => {
       const result = await prisma.notification.createManyAndReturn({
         data: notifications,
         include: { user: true },
@@ -515,10 +478,9 @@ export const resolvers: GQLResolvers = {
         createdAt: notification.createdAt.toISOString(),
         updatedAt: notification.updatedAt.toISOString(),
       }));
-    },
+    }),
 
-    updateNotification: async (__, { id, sent, sentAt, notSentReason }, context) => {
-      checkAuthenticated(context.user, context.token);
+    updateNotification: internalOnly(async (__, { id, sent, sentAt, notSentReason }) => {
       const result = await prisma.notification.update({
         where: { id },
         data: { sent, sentAt: sentAt ? new Date(sentAt) : undefined, notSentReason },
@@ -532,10 +494,10 @@ export const resolvers: GQLResolvers = {
         createdAt: result.createdAt.toISOString(),
         updatedAt: result.updatedAt.toISOString(),
       };
-    },
+    }),
 
     updateUser: async (__, { id, address, email, name, telegram }, context) => {
-      checkAuthenticated(context.user);
+      await requireCanUpdateUser({ id, address }, context);
       return prisma.user.update({
         where: { id },
         data: {
@@ -547,32 +509,28 @@ export const resolvers: GQLResolvers = {
       });
     },
 
-    updateOrganization: async (__, { id, name }, context) => {
-      checkAuthenticated(context.user);
+    updateOrganization: internalOnly(async (__, { id, name }) => {
       return prisma.organization.update({
         where: { id },
         data: { name },
       });
-    },
+    }),
 
-    updateCouncil: async (
-      __,
-      { id, deployed, chain, treeId, hsg, membersSelectionModule, membersCriteriaModule },
-      context,
-    ) => {
-      checkAuthenticated(context.user);
-      return prisma.council.update({
-        where: { id },
-        data: {
-          deployed,
-          chain,
-          treeId,
-          hsg,
-          membersSelectionModule,
-          membersCriteriaModule,
-        },
-      });
-    },
+    updateCouncil: internalOnly(
+      async (__, { id, deployed, chain, treeId, hsg, membersSelectionModule, membersCriteriaModule }) => {
+        return prisma.council.update({
+          where: { id },
+          data: {
+            deployed,
+            chain,
+            treeId,
+            hsg,
+            membersSelectionModule,
+            membersCriteriaModule,
+          },
+        });
+      },
+    ),
   },
 
   // Type resolvers
@@ -598,7 +556,9 @@ export const resolvers: GQLResolvers = {
   },
 
   User: {
-    memberOf: (parent) => {
+    email: async (parent, __, context) => ((await canSeeContact(parent.id, context)) ? parent.email : null),
+    telegram: async (parent, __, context) => ((await canSeeContact(parent.id, context)) ? parent.telegram : null),
+    memberOf: internalOnly((parent) => {
       return prisma.councilCreationForm.findMany({
         where: {
           members: {
@@ -606,8 +566,8 @@ export const resolvers: GQLResolvers = {
           },
         },
       });
-    },
-    adminOf: (parent) => {
+    }),
+    adminOf: internalOnly((parent) => {
       return prisma.councilCreationForm.findMany({
         where: {
           admins: {
@@ -615,17 +575,17 @@ export const resolvers: GQLResolvers = {
           },
         },
       });
-    },
-    agreementAdminOf: (parent) => {
+    }),
+    agreementAdminOf: internalOnly((parent) => {
       return prisma.councilCreationForm.findMany({
         where: { agreementAdmins: { some: { address: parent.address } } },
       });
-    },
-    complianceAdminOf: (parent) => {
+    }),
+    complianceAdminOf: internalOnly((parent) => {
       return prisma.councilCreationForm.findMany({
         where: { complianceAdmins: { some: { address: parent.address } } },
       });
-    },
+    }),
   },
 
   CouncilCreationForm: {
@@ -685,7 +645,8 @@ export const resolvers: GQLResolvers = {
       };
     },
 
-    payer: async (parent) => {
+    payer: async (parent, __, context) => {
+      if (!(await canEditForm(parent.id, context))) return null;
       const form = await prisma.councilCreationForm.findUnique({
         where: { id: parent.id },
         include: { payer: true },

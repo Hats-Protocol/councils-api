@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { createYoga, createSchema } from "graphql-yoga";
 
+import { Context } from "./authorization";
 import { resolvers } from "./resolvers";
 import { getAuthenticatedUserWallet } from "./authMiddleware";
 
@@ -20,18 +21,13 @@ const yoga = createYoga({
     typeDefs,
     resolvers,
   }),
-  context: async ({ request }) => {
-    const token = request.headers.get("authorization");
-    // console.log("token", token);
-    if (token) {
-      const userWallet = await getAuthenticatedUserWallet(token);
-      const internalToken = token.split("Bearer ")[1];
-      if (internalToken === INTERNAL_API_KEY) {
-        return { user: userWallet, token: internalToken };
-      }
-      //console.log("userWallet", userWallet);
-      return { user: userWallet };
-    }
+  context: async ({ request }): Promise<Context> => {
+    const token = request.headers.get("authorization")?.replace(/^Bearer /, "");
+    if (!token) return { viewer: { kind: "anonymous" } };
+    if (token === INTERNAL_API_KEY) return { viewer: { kind: "internal" } };
+
+    const address = await getAuthenticatedUserWallet(token);
+    return { viewer: address ? { kind: "wallet", address } : { kind: "anonymous" } };
   },
   plugins: [],
 });
