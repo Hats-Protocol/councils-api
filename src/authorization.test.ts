@@ -180,8 +180,10 @@ test("a user may update their own details but not move the record to another add
   const update = `mutation ($id: ID!, $address: String) { updateUser(id: $id, address: $address, email: "new@example.com") { email } }`;
   const own = { id: data.member.id, address: "0xmember" };
   assert.equal((await run(wallet("0xMember"), update, own)).data.updateUser.email, "new@example.com");
-  const moved = { id: data.member.id, address: "0xCreator" };
-  assert.equal((await run(wallet("0xMember"), update, moved)).code, "FORBIDDEN");
+  for (const address of ["0xCreator", ""]) {
+    const moved = { id: data.member.id, address };
+    assert.equal((await run(wallet("0xMember"), update, moved)).code, "FORBIDDEN", `address "${address}"`);
+  }
 });
 
 const createCouncil = (viewer: Viewer, hsg: string) =>

@@ -118,7 +118,7 @@ export const requireCanUpdateUser = async (
   if (viewer.kind !== "wallet") return;
 
   const isOwnRecord = { id, address: sameAddress(viewer.address) };
-  const keepsAddress = !address || address.toLowerCase() === viewer.address.toLowerCase();
+  const keepsAddress = address == null || address.toLowerCase() === viewer.address.toLowerCase();
   if (keepsAddress && (await prisma.user.count({ where: isOwnRecord }))) return;
 
   const editable = formsEditableBy(viewer.address);
