@@ -135,8 +135,10 @@ type Council {
 type User {
   id: ID!
   address: String!
-  email: String!
+  "Null unless the caller may see this user's contact details."
+  email: String
   name: String
+  "Null unless the caller may see this user's contact details."
   telegram: String
   memberOf: [CouncilCreationForm!]!
   adminOf: [CouncilCreationForm!]!

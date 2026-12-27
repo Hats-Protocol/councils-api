@@ -8,6 +8,7 @@
     "db:start": "docker compose up -d",
     "db:stop": "docker compose down -v",
     "db:reset": "docker compose down -v && docker volume rm councils-db && docker compose up -d && npx prisma migrate reset",
+    "test": "node --require ts-node/register --test src/*.test.ts",
     "lint": "eslint 'src/**/*.{ts,tsx}'",
     "migrate": "prisma migrate dev",
     "generate": "pnpm codegen && prisma generate",

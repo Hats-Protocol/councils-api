@@ -1,5 +1,6 @@
 import { GraphQLResolveInfo } from 'graphql';
 import { Organization as PrismaOrganization, Council as PrismaCouncil, User as PrismaUser, CouncilCreationForm as PrismaCouncilCreationForm } from '@prisma/client';
+import { Context } from '../authorization';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -337,12 +338,14 @@ export type GQLUser = {
   agreementAdminOf: Array<GQLCouncilCreationForm>;
   complianceAdminOf: Array<GQLCouncilCreationForm>;
   createdAt?: Maybe<Scalars['String']['output']>;
-  email: Scalars['String']['output'];
+  /** Null unless the caller may see this user's contact details. */
+  email?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   memberOf: Array<GQLCouncilCreationForm>;
   name?: Maybe<Scalars['String']['output']>;
   notifications?: Maybe<Array<GQLNotification>>;
   payerOf: Array<GQLCouncilCreationForm>;
+  /** Null unless the caller may see this user's contact details. */
   telegram?: Maybe<Scalars['String']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
 };
@@ -468,7 +471,7 @@ export type GQLResolversParentTypes = {
   UserInput: GQLUserInput;
 };
 
-export type GQLCouncilResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['Council'] = GQLResolversParentTypes['Council']> = {
+export type GQLCouncilResolvers<ContextType = Context, ParentType extends GQLResolversParentTypes['Council'] = GQLResolversParentTypes['Council']> = {
   chain?: Resolver<Maybe<GQLResolversTypes['Int']>, ParentType, ContextType>;
   creationForm?: Resolver<Maybe<GQLResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   deployed?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType>;
@@ -481,7 +484,7 @@ export type GQLCouncilResolvers<ContextType = any, ParentType extends GQLResolve
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['CouncilCreationForm'] = GQLResolversParentTypes['CouncilCreationForm']> = {
+export type GQLCouncilCreationFormResolvers<ContextType = Context, ParentType extends GQLResolversParentTypes['CouncilCreationForm'] = GQLResolversParentTypes['CouncilCreationForm']> = {
   admins?: Resolver<Maybe<Array<GQLResolversTypes['User']>>, ParentType, ContextType>;
   agreement?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   agreementAdmins?: Resolver<Maybe<Array<GQLResolversTypes['User']>>, ParentType, ContextType>;
@@ -514,14 +517,14 @@ export type GQLCouncilCreationFormResolvers<ContextType = any, ParentType extend
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type GQLMemberRequirementsResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['MemberRequirements'] = GQLResolversParentTypes['MemberRequirements']> = {
+export type GQLMemberRequirementsResolvers<ContextType = Context, ParentType extends GQLResolversParentTypes['MemberRequirements'] = GQLResolversParentTypes['MemberRequirements']> = {
   holdTokens?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType>;
   passCompliance?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType>;
   signAgreement?: Resolver<GQLResolversTypes['Boolean'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type GQLMutationResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['Mutation'] = GQLResolversParentTypes['Mutation']> = {
+export type GQLMutationResolvers<ContextType = Context, ParentType extends GQLResolversParentTypes['Mutation'] = GQLResolversParentTypes['Mutation']> = {
   createCouncil?: Resolver<GQLResolversTypes['Council'], ParentType, ContextType, RequireFields<GQLMutationCreateCouncilArgs, 'deployed' | 'organizationId'>>;
   createCouncilCreationForm?: Resolver<GQLResolversTypes['CouncilCreationForm'], ParentType, ContextType, Partial<GQLMutationCreateCouncilCreationFormArgs>>;
   createNotification?: Resolver<GQLResolversTypes['Notification'], ParentType, ContextType, RequireFields<GQLMutationCreateNotificationArgs, 'councilId' | 'email' | 'notificationId' | 'userId'>>;
@@ -535,7 +538,7 @@ export type GQLMutationResolvers<ContextType = any, ParentType extends GQLResolv
   updateUser?: Resolver<GQLResolversTypes['User'], ParentType, ContextType, RequireFields<GQLMutationUpdateUserArgs, 'id'>>;
 };
 
-export type GQLNotificationResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['Notification'] = GQLResolversParentTypes['Notification']> = {
+export type GQLNotificationResolvers<ContextType = Context, ParentType extends GQLResolversParentTypes['Notification'] = GQLResolversParentTypes['Notification']> = {
   councilId?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
   createdAt?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   email?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
@@ -551,7 +554,7 @@ export type GQLNotificationResolvers<ContextType = any, ParentType extends GQLRe
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type GQLOrganizationResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['Organization'] = GQLResolversParentTypes['Organization']> = {
+export type GQLOrganizationResolvers<ContextType = Context, ParentType extends GQLResolversParentTypes['Organization'] = GQLResolversParentTypes['Organization']> = {
   councils?: Resolver<Array<GQLResolversTypes['Council']>, ParentType, ContextType>;
   createdAt?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
@@ -560,7 +563,7 @@ export type GQLOrganizationResolvers<ContextType = any, ParentType extends GQLRe
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type GQLQueryResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['Query'] = GQLResolversParentTypes['Query']> = {
+export type GQLQueryResolvers<ContextType = Context, ParentType extends GQLResolversParentTypes['Query'] = GQLResolversParentTypes['Query']> = {
   council?: Resolver<GQLResolversTypes['Council'], ParentType, ContextType, RequireFields<GQLQueryCouncilArgs, 'id'>>;
   councilCreationForm?: Resolver<GQLResolversTypes['CouncilCreationForm'], ParentType, ContextType, RequireFields<GQLQueryCouncilCreationFormArgs, 'id'>>;
   councilCreationForms?: Resolver<Array<GQLResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
@@ -573,13 +576,13 @@ export type GQLQueryResolvers<ContextType = any, ParentType extends GQLResolvers
   users?: Resolver<Array<GQLResolversTypes['User']>, ParentType, ContextType>;
 };
 
-export type GQLUserResolvers<ContextType = any, ParentType extends GQLResolversParentTypes['User'] = GQLResolversParentTypes['User']> = {
+export type GQLUserResolvers<ContextType = Context, ParentType extends GQLResolversParentTypes['User'] = GQLResolversParentTypes['User']> = {
   address?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
   adminOf?: Resolver<Array<GQLResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   agreementAdminOf?: Resolver<Array<GQLResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   complianceAdminOf?: Resolver<Array<GQLResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   createdAt?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
-  email?: Resolver<GQLResolversTypes['String'], ParentType, ContextType>;
+  email?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<GQLResolversTypes['ID'], ParentType, ContextType>;
   memberOf?: Resolver<Array<GQLResolversTypes['CouncilCreationForm']>, ParentType, ContextType>;
   name?: Resolver<Maybe<GQLResolversTypes['String']>, ParentType, ContextType>;
@@ -590,7 +593,7 @@ export type GQLUserResolvers<ContextType = any, ParentType extends GQLResolversP
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type GQLResolvers<ContextType = any> = {
+export type GQLResolvers<ContextType = Context> = {
   Council?: GQLCouncilResolvers<ContextType>;
   CouncilCreationForm?: GQLCouncilCreationFormResolvers<ContextType>;
   MemberRequirements?: GQLMemberRequirementsResolvers<ContextType>;
